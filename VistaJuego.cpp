@@ -9,7 +9,7 @@
 #include <QGraphicsScene>
 #include <QKeyEvent>
 #include <QPen>
-#include "MapaTemporal.h"      // en lugar de "Tipos.h"
+#include "MapaTemporal.h"
 #include <QTimer>
 
 static const int MS_POR_TICK = 16;
@@ -177,12 +177,15 @@ void VistaJuego::actualizarSpriteJugador()
 const QPixmap &VistaJuego::spriteDe(const CeldaMapa &celda) const
 {
     switch (celda.tipo) {
-    case TipoCelda::MuroFijo:     return m_spMuro;
-    case TipoCelda::Destructible: return m_spArbusto;
+    case TipoCelda::MuroFijo:
+        return m_spMuro;
+    case TipoCelda::Destructible:
+        m_spArbusto;
     case TipoCelda::Reforzado:
         //cuando ya recibio un golpe se ve como roca clara
         return celda.resistencia >= RESISTENCIA_REFORZADO ? m_spRoca : m_spRocaDanada;
-    case TipoCelda::Vacio:        break;
+    case TipoCelda::Vacio:
+        break;
     }
     return m_spPasto;
 }

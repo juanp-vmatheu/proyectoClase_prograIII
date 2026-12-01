@@ -31,6 +31,9 @@ add_executable(proyectoClase_prograIII
     ColaBombas.cpp
     MenuInicio.h
     MenuInicio.cpp
+    ColaEnemigos.h
+    MenuInicial.h
+    PantallaCuentas.h
 )
 
 target_link_libraries(proyectoClase_prograIII PRIVATE
