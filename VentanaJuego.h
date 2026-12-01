@@ -9,6 +9,8 @@
 class QGraphicsScene;
 class VistaJuego;
 class ColaBombas;
+class QPushButton;
+class QTimer;
 
 class VentanaJuego : public QMainWindow
 {
@@ -32,10 +34,13 @@ private:
     Jugador m_jugador;
     VistaJuego *m_vista;
     ColaBombas *m_bombas;
+    QTimer *m_reloj;
+    QPushButton *m_botonAyuda;
 
     void ponerBomba(int f, int c);
     void revisarGolpe(int f, int c);//si hay llama donde esta el jugador pierde vida
     void actualizarTitulo();
+    void abrirAyuda();//boton "?" o F1
 
 };
 

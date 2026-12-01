@@ -29,8 +29,14 @@ add_executable(proyectoClase_prograIII
     Jugador.cpp
     ColaBombas.h
     ColaBombas.cpp
+    Graficos.h
+    Graficos.cpp
+    FuentePixel.h
+    FuentePixel.cpp
     MenuInicio.h
     MenuInicio.cpp
+    VentanaInstrucciones.h
+    VentanaInstrucciones.cpp
 )
 
 target_link_libraries(proyectoClase_prograIII PRIVATE

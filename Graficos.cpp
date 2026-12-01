@@ -1,0 +1,132 @@
+#include "Graficos.h"
+
+#include <QImage>
+#include <QPainter>
+
+QPixmap cargarHoja(const QString &ruta, const QColor &fondo1, const QColor &fondo2)
+{
+    QImage img(ruta);
+    if (img.isNull()) {
+        return QPixmap();
+    }
+    img = img.convertToFormat(QImage::Format_ARGB32);
+
+    for (int y = 0; y < img.height(); ++y) {
+        QRgb *fila = reinterpret_cast<QRgb *>(img.scanLine(y));
+        for (int x = 0; x < img.width(); ++x) {
+            QRgb sinAlfa = fila[x] | 0xFF000000;
+            bool esFondo = (fondo1.isValid() && sinAlfa == fondo1.rgb())
+                           || (fondo2.isValid() && sinAlfa == fondo2.rgb());
+            if (esFondo) {
+                fila[x] = qRgba(0, 0, 0, 0);
+            }
+        }
+    }
+    return QPixmap::fromImage(img);
+}
+
+void dibujarSprite(QPainter &p, const QPixmap &hoja, const QRect &origen,
+                   int x, int y, int escala)
+{
+    if (hoja.isNull()) {
+        return;
+    }
+    QRect destino(x, y, origen.width() * escala, origen.height() * escala);
+    p.drawPixmap(destino, hoja, origen);
+}
+
+//El marco se arma con 9 pedazos de 8x8: 4 esquinas, 4 bordes y el centro negro.
+//Las coordenadas son del marco dorado que esta abajo en la hoja de fuentes.
+void dibujarMarco(QPainter &p, const QPixmap &hojaFuentes, const QRect &d, int escala)
+{
+    const int t = 8;          //tamano de cada pedazo en la hoja
+    const int T = t * escala; //tamano ya escalado
+
+    p.fillRect(d.adjusted(T / 2, T / 2, -T / 2, -T / 2), Qt::black);
+    if (hojaFuentes.isNull()) {
+        p.setPen(QPen(QColor(224, 168, 0), escala * 2));
+        p.drawRect(d.adjusted(escala, escala, -escala, -escala));
+        return;
+    }
+
+    const int izq = 1, der = 183, arr = 150, aba = 204;
+    const int bordeX = 16, bordeY = 170;
+
+    //bordes de arriba y abajo
+    for (int x = d.left() + T; x < d.right() - T + 1; x += T) {
+        int ancho = qMin(T, d.right() - T + 1 - x);
+        p.drawPixmap(QRect(x, d.top(), ancho, T), hojaFuentes,
+                     QRect(bordeX, arr, ancho / escala, t));
+        p.drawPixmap(QRect(x, d.bottom() - T + 1, ancho, T), hojaFuentes,
+                     QRect(bordeX, aba, ancho / escala, t));
+    }
+    //bordes de los lados
+    for (int y = d.top() + T; y < d.bottom() - T + 1; y += T) {
+        int alto = qMin(T, d.bottom() - T + 1 - y);
+        p.drawPixmap(QRect(d.left(), y, T, alto), hojaFuentes,
+                     QRect(izq, bordeY, t, alto / escala));
+        p.drawPixmap(QRect(d.right() - T + 1, y, T, alto), hojaFuentes,
+                     QRect(der, bordeY, t, alto / escala));
+    }
+    //esquinas
+    p.drawPixmap(QRect(d.left(), d.top(), T, T), hojaFuentes, QRect(izq, arr, t, t));
+    p.drawPixmap(QRect(d.right() - T + 1, d.top(), T, T), hojaFuentes, QRect(der, arr, t, t));
+    p.drawPixmap(QRect(d.left(), d.bottom() - T + 1, T, T), hojaFuentes, QRect(izq, aba, t, t));
+    p.drawPixmap(QRect(d.right() - T + 1, d.bottom() - T + 1, T, T), hojaFuentes,
+                 QRect(der, aba, t, t));
+}
+
+//La barra mide 30 px de alto en la hoja: tapa izquierda, centro que se repite
+//y tapa derecha.
+void dibujarBarra(QPainter &p, const QPixmap &hojaNombre, const QRect &d, int escala)
+{
+    if (hojaNombre.isNull()) {
+        p.fillRect(d, QColor(200, 150, 90));
+        p.fillRect(d.adjusted(14 * escala, 6 * escala, -14 * escala, -6 * escala), Qt::black);
+        return;
+    }
+    const int y = 55, alto = 30;
+    const QRect tapaIzq(195, y, 14, alto);
+    const QRect centro(220, y, 16, alto);
+    const QRect tapaDer(386, y, 15, alto);
+
+    int H = alto * escala;
+    int yDest = d.top() + (d.height() - H) / 2;
+    int xIni = d.left() + tapaIzq.width() * escala;
+    int xFin = d.right() + 1 - tapaDer.width() * escala;
+
+    for (int x = xIni; x < xFin; x += centro.width() * escala) {
+        int ancho = qMin(centro.width() * escala, xFin - x);
+        p.drawPixmap(QRect(x, yDest, ancho, H), hojaNombre,
+                     QRect(centro.x(), y, ancho / escala, alto));
+    }
+    p.drawPixmap(QRect(d.left(), yDest, tapaIzq.width() * escala, H), hojaNombre, tapaIzq);
+    p.drawPixmap(QRect(xFin, yDest, tapaDer.width() * escala, H), hojaNombre, tapaDer);
+}
+
+void rellenarTextura(QPainter &p, const QPixmap &hoja, const QRect &origen,
+                     const QRect &destino, int escala)
+{
+    if (hoja.isNull()) {
+        p.fillRect(destino, QColor(56, 88, 64));
+        return;
+    }
+    QPixmap pedazo = hoja.copy(origen).scaled(origen.width() * escala,
+                                              origen.height() * escala,
+                                              Qt::IgnoreAspectRatio,
+                                              Qt::FastTransformation);
+    p.drawTiledPixmap(destino, pedazo);
+}
+
+QRect rectBotonAyuda(int anchoVentana)
+{
+    return QRect(anchoVentana - TAM_BOTON_AYUDA - 12, 12, TAM_BOTON_AYUDA, TAM_BOTON_AYUDA);
+}
+
+void dibujarBotonAyuda(QPainter &p, const QPixmap &hojaFuentes, const FuentePixel &fuente,
+                       const QRect &d)
+{
+    dibujarMarco(p, hojaFuentes, d, 2);
+    int y = d.top() + (d.height() - fuente.alto(2)) / 2;
+    fuente.dibujarCentrado(p, d.center().x() + 1, y, "?", 2);
+}
