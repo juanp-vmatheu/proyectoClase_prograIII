@@ -6,6 +6,10 @@
         <file alias="zelda/overworld.png">assets/sprites/zelda/hoja_overworld.png</file>
         <file alias="zelda/castillos.png">assets/sprites/zelda/hoja_castillos.png</file>
         <file alias="zelda/link.png">assets/sprites/zelda/hoja_link.png</file>
+        <file alias="zelda/fuentes.png">assets/sprites/zelda/hoja_fuentes.png</file>
+        <file alias="zelda/titulo.png">assets/sprites/zelda/hoja_titulo.png</file>
+        <file alias="zelda/nombre.png">assets/sprites/zelda/hoja_nombre.png</file>
+        <file alias="zelda/items.png">assets/sprites/zelda/hoja_items.png</file>
         <file alias="zelda/bombas.png">assets/sprites/zelda/hoja_bombas.png</file>
     </qresource>
     <!-- Sonidos: se usan como "qrc:/sonidos/archivo.wav" con QSoundEffect -->

@@ -115,7 +115,7 @@ EstadoJugador Jugador::estado() const{
     return e;
 }
 
-//Carga un estado guardado, respetando los topes
+//Carga un estado guardado, respetando los maximos
 void Jugador::restaurar(const EstadoJugador& e){
     m_vidas=e.vidas;
     if(m_vidas>VIDAS_MAXIMAS){

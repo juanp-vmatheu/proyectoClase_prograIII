@@ -9,7 +9,8 @@ using namespace std;
 //distintos niiveles. Esta informacion se envia a
 //Mapatemporal
 
-
+constexpr int TOTAL_NIVELES=3;
+constexpr int NIVEL_TUTORIAL = 0;
 struct ConfigNivel{
     int numero=0;
     string nombre;
@@ -26,6 +27,8 @@ struct ConfigNivel{
     int tiempoLimite = 0;
     int eliteAlAgotarTiempo = 0;
     bool enemigosSueltanBonus = false;
+
+
 };
 
 ConfigNivel obtenerConfigNivel(int numero);

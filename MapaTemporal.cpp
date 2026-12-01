@@ -43,6 +43,49 @@ void MapaBomberman::liberar(){
 }
 
 
+//[cambio] Cambia el tamaño de la matriz. Primero reserva la nueva y solo si todo
+//salio bien libera la vieja: si se acaba la memoria, el mapa anterior sigue intacto.
+bool MapaBomberman::redimensionar(int nFilas, int nCol)
+{
+    if (nFilas < DIMENSION_MINIMA || nCol < DIMENSION_MINIMA ||
+        nFilas > FILAS_MAXIMAS || nCol > COLUMNAS_MAXIMAS ||
+        nFilas % 2 == 0 || nCol % 2 == 0)
+        return false;
+    if (mapa != nullptr && nFilas == filas && nCol == columnas)
+        return true;
+    CeldaMapa **nuevo = nullptr;
+    try {
+        nuevo = new CeldaMapa *[nFilas];
+        for (int i = 0; i < nFilas; ++i){
+
+            nuevo[i] = nullptr;
+        }
+        for (int i = 0; i < nFilas; ++i) {
+            nuevo[i] = new CeldaMapa[nCol];}
+    } catch (...) {
+        if (nuevo != nullptr) {
+            for (int i = 0; i < nFilas; ++i) {
+                delete[] nuevo[i];}
+            delete[] nuevo;
+        }
+        return false;
+    }
+    liberar();
+    mapa = nuevo;
+    filas = nFilas;
+    columnas = nCol;
+    return true;
+}
+
+//[cambio] El engine llama a esta: tamaño del nivel + terreno
+bool MapaBomberman::generarNivel(int nFilas, int nCol, const ParametrosTerreno &p)
+{
+    if (!redimensionar(nFilas, nCol))
+        return false;
+    generarNivel(p);
+    return true;
+}
+
 ////---Funcinees ee geneacion//
 
 void MapaBomberman::generarNivel(const ParametrosTerreno &p)
@@ -136,30 +179,30 @@ Posicion MapaBomberman::elegirCelda(TipoCelda tipoRequerido, bool soloSinConteni
         }
     }
 
-        Posicion resultado={-1,-1};
-        if(candidatas==0){
-            return resultado;
-        }
-        int objetivo= QRandomGenerator::global()->bounded(candidatas);
-        for(int i=0; i<filas;++i){
-            for(int j=0; j<columnas;++j){
-                const CeldaMapa &c=mapa[i][j];
-                if(c.tipo!=tipoRequerido||esZonaAparicion(i,j)){
-                    continue;
-                }
-                 if (soloSinContenido && c.contenido != Contenido::Nada){
-                    continue;
-                 }
-                 if(objetivo==0){
-                     resultado.filas=i;
-                     resultado.columnas=j;
-                     return resultado;
-                 }
-                 --objetivo;
-            }
-
-        }
+    Posicion resultado={-1,-1};
+    if(candidatas==0){
         return resultado;
+    }
+    int objetivo= QRandomGenerator::global()->bounded(candidatas);
+    for(int i=0; i<filas;++i){
+        for(int j=0; j<columnas;++j){
+            const CeldaMapa &c=mapa[i][j];
+            if(c.tipo!=tipoRequerido||esZonaAparicion(i,j)){
+                continue;
+            }
+            if (soloSinContenido && c.contenido != Contenido::Nada){
+                continue;
+            }
+            if(objetivo==0){
+                resultado.filas=i;
+                resultado.columnas=j;
+                return resultado;
+            }
+            --objetivo;
+        }
+
+    }
+    return resultado;
 
 }
 
@@ -239,8 +282,7 @@ bool MapaBomberman::esDestructible(int f, int c) const
 
 Posicion MapaBomberman::posicionAparicion() const
 {
-    Posicion p = {1, 1};
-    return p;
+    return INICIO_JUGADOR;   //el dato vive en un solo lugar (Tipos.h)
 }
 
 bool MapaBomberman::esZonaAparicion(int f, int c) const

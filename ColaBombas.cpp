@@ -12,7 +12,7 @@ ColaBombas::~ColaBombas()
     limpiar();
 }
 
-//Pone una bomba en la celda y arranca su mecha.
+//Pone una bomba en la celda y empieza el timer de su mecha.
 //Se agrega al inicio de la lista enlazada.
 bool ColaBombas::colocar(int f, int c, int alcance)
 {

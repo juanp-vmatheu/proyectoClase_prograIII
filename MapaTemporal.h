@@ -12,13 +12,17 @@ public:
 
     //Ciclo de vida: aqui se encuentra el constructor, dstructor y lineeas que
     //evitan que se copie el mapa
-    MapaBomberman(int nFilas, int nCol);
+    //[cambio] valores por defecto: el mapa puede nacer vacio y el engine le da
+    //su tamaño al cargar cada nivel con generarNivel(filas, columnas, terreno)
+    MapaBomberman(int nFilas = 0, int nCol = 0);
     ~MapaBomberman();
     MapaBomberman(const MapaBomberman&)=delete;
     MapaBomberman& operator=(const MapaBomberman&)=delete;
 
     //---Generacion----
     void generarNivel(const ParametrosTerreno& parametros);//Genera la creacion del terreo. llamdo a otras funciones
+    //[cambio] cambia el tamaño (si hace falta) y genera el nivel; false si el tamaño no es valido
+    bool generarNivel(int nFilas, int nCol, const ParametrosTerreno& parametros);
 
     //Funciones que nos ayudaran a realizar consultas
     //a lo largo de las partidas:
@@ -60,6 +64,8 @@ private:
     Posicion elegirCelda(TipoCelda tipoRequerido, bool soloSinContenido)const;
     //funciones para liberar memoria;
     void liberar();
+    //[cambio] reserva la matriz del tamaño nuevo sin perder la vieja si algo falla
+    bool redimensionar(int nFilas, int nCol);
 
     //datos
 

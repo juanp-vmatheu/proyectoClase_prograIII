@@ -1,23 +1,23 @@
 #ifndef VENTANAJUEGO_H
 #define VENTANAJUEGO_H
 
+#include <QElapsedTimer>
 #include <QMainWindow>
-#include "MapaTemporal.h"
-#include "Jugador.h"
-#include "Tipos.h"
+#include <QString>
+#include "JuegoEngine.h"
 
 class QGraphicsScene;
+class QPushButton;
+class QTimer;
 class VistaJuego;
-class ColaBombas;
+
 
 class VentanaJuego : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    static const int FILAS = 11;
-    static const int COLUMNAS = 13;
-    static const int MS_RELOJ = 100;
+    static const int MS_POR_TICK = 16;   //~60 cuadros por segundo
 
     explicit VentanaJuego(QWidget *parent = nullptr);
     ~VentanaJuego() override;
@@ -27,16 +27,23 @@ public:
 
     QGraphicsScene *escena() const;
 
+private slots:
+    void tick();
+    void alCambiarEstado(EstadoPartida estado);
+    void abrirAyuda();
+
 private:
-    MapaBomberman m_mapa;
-    Jugador m_jugador;
-    VistaJuego *m_vista;
-    ColaBombas *m_bombas;
-
-    void ponerBomba(int f, int c);
-    void revisarGolpe(int f, int c);//si hay llama donde esta el jugador pierde vida
+    void mostrarNivel();
     void actualizarTitulo();
+    void mostrarAviso(const QString &texto);
 
+    JuegoEngine m_engine;
+    VistaJuego *m_vista;
+    QTimer *m_bucle;
+    QElapsedTimer m_reloj;
+    QPushButton *m_botonAyuda;
+    QString m_aviso;
+    QString m_titulo;
 };
 
 #endif

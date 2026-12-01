@@ -1,23 +1,22 @@
 #include "VistaJuego.h"
 
+#include <QBitmap>
 #include <QBrush>
 #include <QGraphicsPixmapItem>
-#include <QGraphicsRectItem>
-#include <QBitmap>
-#include <QImage>
-#include <QPainter>
 #include <QGraphicsScene>
+#include <QImage>
 #include <QKeyEvent>
-#include <QPen>
-#include "MapaTemporal.h"
-#include <QTimer>
+#include <QPainter>
 
-static const int MS_POR_TICK = 16;
+#include "JuegoEngine.h"
+
+namespace {
+inline double aPixelExacto(double celdas) { return celdas * TAM_CELDA; }
+}
 
 VistaJuego::VistaJuego(QWidget *parent)
     : QGraphicsView(parent),
-      m_escena(new QGraphicsScene(this)),
-      m_timer(new QTimer(this))
+    m_escena(new QGraphicsScene(this))
 {
     setScene(m_escena);
     setBackgroundBrush(QColor(30, 30, 30));
@@ -26,16 +25,12 @@ VistaJuego::VistaJuego(QWidget *parent)
     setRenderHint(QPainter::Antialiasing, false);
     setFocusPolicy(Qt::StrongFocus);
 
-    m_timer->setInterval(MS_POR_TICK);
-    connect(m_timer, &QTimer::timeout, this, &VistaJuego::tickMovimiento);
-
     cargarSprites();
     cargarSpritesLink();
 }
 
 VistaJuego::~VistaJuego()
 {
-    m_timer->stop();
     liberarItems();
 }
 
@@ -43,8 +38,7 @@ void VistaJuego::liberarItems()
 {
     if (!m_items)
         return;
-    //los items los borra la escena (m_escena->clear()),
-    //aqui solo se liberan los arreglos de punteros
+
     for (int f = 0; f < m_filas; ++f) {
         delete[] m_items[f];
         delete[] m_encima[f];
@@ -66,6 +60,7 @@ QColor VistaJuego::colorDe(const CeldaMapa &celda)
     return QColor(60, 140, 70);
 }
 
+
 //Recorta un pedazo de la hoja y lo escala al tamano de la celda.
 //Se usa FastTransformation para que el pixel art no se vea borroso.
 QPixmap VistaJuego::recortar(const QPixmap &hoja, int x, int y, int ancho, int alto,
@@ -80,15 +75,42 @@ QPixmap VistaJuego::recortar(const QPixmap &hoja, int x, int y, int ancho, int a
         .scaled(TAM_CELDA, TAM_CELDA, Qt::IgnoreAspectRatio, Qt::FastTransformation);
 }
 
+
+QPixmap VistaJuego::recortarCentrado(const QPixmap &hoja, int x, int y, int ancho, int alto,
+                                     const QColor &respaldo)
+{
+    if (hoja.isNull()) {
+        QPixmap p(TAM_CELDA, TAM_CELDA);
+        p.fill(respaldo);
+        return p;
+    }
+    const int escala = TAM_CELDA / 16;
+    QPixmap pieza = hoja.copy(x, y, ancho, alto)
+                        .scaled(ancho * escala, alto * escala, Qt::IgnoreAspectRatio, Qt::FastTransformation);
+
+    if (pieza.width() > TAM_CELDA || pieza.height() > TAM_CELDA)
+        pieza = pieza.scaled(TAM_CELDA, TAM_CELDA, Qt::KeepAspectRatio, Qt::FastTransformation);
+
+    QPixmap celda(TAM_CELDA, TAM_CELDA);
+    celda.fill(Qt::transparent);
+    QPainter p(&celda);
+    p.drawPixmap((TAM_CELDA - pieza.width()) / 2, (TAM_CELDA - pieza.height()) / 2, pieza);
+    p.end();
+    return celda;
+}
+
 void VistaJuego::cargarSprites()
 {
     QPixmap overworld(":/sprites/zelda/overworld.png");
     QPixmap castillo(":/sprites/zelda/castillos.png");
     QPixmap bombas(":/sprites/zelda/bombas.png");
+    QPixmap objetos(":/sprites/zelda/items.png");
 
-    //la hoja de bombas tiene fondo rosado (#FFC0FF), se vuelve transparente
     if (!bombas.isNull())
         bombas.setMask(bombas.createMaskFromColor(QColor(255, 192, 255)));
+
+    if (!objetos.isNull())
+        objetos.setMask(objetos.createMaskFromColor(QColor(128, 0, 128)));
 
     m_spPasto      = recortar(overworld, 253, 57, 16, 16, QColor(60, 140, 70));
     m_spArbusto    = recortar(overworld, 304, 57, 16, 16, QColor(170, 110, 60));
@@ -97,10 +119,17 @@ void VistaJuego::cargarSprites()
     m_spMuro       = recortar(castillo, 211, 240, 16, 16, QColor(90, 90, 100));
     m_spBomba      = recortar(bombas, 2, 34, 16, 16, QColor(20, 20, 20));
     m_spLlama      = recortar(bombas, 177, 24, 32, 32, QColor(250, 160, 30));
+
+    //Objetos (hoja items.png): recortarCentrado no los deforma
+    //                                       hoja     x    y  ancho alto  color si falla
+    m_spMejorFlama     = recortarCentrado(objetos, 217,  56, 14, 16, QColor(230, 60, 60));   //bomba roja
+    m_spMejorBomba     = recortarCentrado(objetos,  72,  56, 16, 16, QColor(70, 70, 230));   //grupo de bombas
+    m_spMejorVelocidad = recortarCentrado(objetos, 185, 168, 15, 16, QColor(60, 200, 230));  //aletas
+    m_spMoneda         = recortarCentrado(objetos,  36, 249,  8, 14, QColor(240, 210, 40));  //rupia verde
+    m_spPortal         = recortarCentrado(objetos, 159, 193, 10, 14, QColor(150, 60, 200));  //cristal
 }
 
-//Recorta los cuadros de Link de la hoja. Cada cuadro mide 16x24 (17x24 de lado)
-//y se escala x3 para que el cuerpo ocupe una celda y la cabeza sobresalga.
+
 void VistaJuego::cargarSpritesLink()
 {
     QPixmap hoja(":/sprites/zelda/link.png");
@@ -116,7 +145,7 @@ void VistaJuego::cargarSpritesLink()
         return;
     }
 
-    //fondo de la hoja (#008080) y cajas de cada cuadro (#004040) se vuelven transparentes
+
     QImage img = hoja.toImage().convertToFormat(QImage::Format_ARGB32);
     const QRgb fondo1 = qRgb(0, 128, 128);
     const QRgb fondo2 = qRgb(0, 64, 64);
@@ -129,7 +158,7 @@ void VistaJuego::cargarSpritesLink()
         }
     }
 
-    //posicion x de cada cuadro en la hoja
+
     const int xFrente[CUADROS_LINK] = { 1, 19, 36, 53, 70, 87, 104, 121 };
     const int xLado[CUADROS_LINK]   = { 1, 20, 38, 55, 73, 91, 109, 126 };
     const int yArriba = 111;
@@ -149,30 +178,6 @@ void VistaJuego::cargarSpritesLink()
     }
 }
 
-//Elige el cuadro de Link segun hacia donde mira y si esta caminando
-void VistaJuego::actualizarSpriteJugador()
-{
-    if (!m_jugador)
-        return;
-    int dir = 1; //abajo
-    switch (m_mirando) {
-    case Arriba:    dir = 0; break;
-    case Abajo:     dir = 1; break;
-    case Izquierda: dir = 2; break;
-    case Derecha:   dir = 3; break;
-    case Ninguna:   break;
-    }
-    int cuadro = 0;
-    if (m_pasoActual != Ninguna) {
-        //12 cuadros por segundo, se salta el cuadro 0 (quieto)
-        cuadro = 1 + static_cast<int>(m_tiempoAnim * 12) % (CUADROS_LINK - 1);
-    }
-    const QPixmap &sp = m_spLink[dir][cuadro];
-    m_jugador->setPixmap(sp);
-    //los pies quedan en la parte baja de la celda y la cabeza sobresale arriba
-    m_jugador->setOffset((TAM_CELDA - sp.width()) / 2, TAM_CELDA - sp.height());
-}
-
 //Devuelve el sprite del suelo o bloque segun el tipo de celda
 const QPixmap &VistaJuego::spriteDe(const CeldaMapa &celda) const
 {
@@ -180,9 +185,9 @@ const QPixmap &VistaJuego::spriteDe(const CeldaMapa &celda) const
     case TipoCelda::MuroFijo:
         return m_spMuro;
     case TipoCelda::Destructible:
-        m_spArbusto;
+        return m_spArbusto;
     case TipoCelda::Reforzado:
-        //cuando ya recibio un golpe se ve como roca clara
+
         return celda.resistencia >= RESISTENCIA_REFORZADO ? m_spRoca : m_spRocaDanada;
     case TipoCelda::Vacio:
         break;
@@ -190,35 +195,45 @@ const QPixmap &VistaJuego::spriteDe(const CeldaMapa &celda) const
     return m_spPasto;
 }
 
-//Lo que va encima de la celda (llama tiene prioridad sobre bomba)
+
 const QPixmap *VistaJuego::spriteEncimaDe(const CeldaMapa &celda) const
 {
     if (celda.enLlamas)
         return &m_spLlama;
     if (celda.tieneBomba)
         return &m_spBomba;
+    if (celda.tipo != TipoCelda::Vacio)
+        return nullptr;
+    switch (celda.contenido) {
+    case Contenido::Portal:           return &m_spPortal;
+    case Contenido::PowerUpFlama:     return &m_spMejorFlama;
+    case Contenido::PowerUpBomba:     return &m_spMejorBomba;
+    case Contenido::PowerUpVelocidad: return &m_spMejorVelocidad;
+    case Contenido::Moneda:           return &m_spMoneda;
+    case Contenido::Nada:             break;
+    }
     return nullptr;
 }
 
-void VistaJuego::cargarMapa(MapaBomberman *mapa, int filaJugador, int colJugador)
+
+void VistaJuego::cargar(const JuegoEngine *engine)
 {
-    m_timer->stop();
     m_escena->clear();
     m_jugador = nullptr;
     liberarItems();
 
-    m_mapa = mapa;
-    if (!m_mapa){
-
+    m_engine = engine;
+    if (!m_engine)
         return;
-    }
 
-    m_filas = m_mapa->getFilas();
-    m_columnas = m_mapa->getColumnas();
+    const MapaBomberman &mapa = m_engine->mapa();
+    m_filas = mapa.getFilas();
+    m_columnas = mapa.getColumnas();
     m_escena->setSceneRect(0, 0, aPixel(m_columnas), aPixel(m_filas));
 
     m_items = new QGraphicsPixmapItem **[m_filas];
     m_encima = new QGraphicsPixmapItem **[m_filas];
+    m_portalAbierto = false;               //antes de dibujar las celdas del nivel nuevo
     for (int f = 0; f < m_filas; ++f) {
         m_items[f] = new QGraphicsPixmapItem *[m_columnas];
         m_encima[f] = new QGraphicsPixmapItem *[m_columnas];
@@ -239,157 +254,132 @@ void VistaJuego::cargarMapa(MapaBomberman *mapa, int filaJugador, int colJugador
 
     m_jugador = m_escena->addPixmap(QPixmap());
     m_jugador->setZValue(10);
-    m_filaJugador = filaJugador;
-    m_colJugador = colJugador;
-    m_jugador->setPos(aPixel(colJugador), aPixel(filaJugador));
-
-    m_teclaActual = m_pasoActual = Ninguna;
-    m_progreso = 0.0;
-    m_mirando = Abajo;
     m_tiempoAnim = 0.0;
-    actualizarSpriteJugador();
+    m_teclaActual = Direccion::Ninguna;
+    sincronizar(0.0);
 
     setFixedSize(aPixel(m_columnas) + 2 * frameWidth(),
                  aPixel(m_filas) + 2 * frameWidth());
     setFocus();
 }
 
+
+void VistaJuego::sincronizar(double dt)
+{
+    if (!m_engine || !m_jugador)
+        return;
+
+    const Movimiento &m = m_engine->movimientoJugador();
+    if (enMovimiento(m))
+        m_tiempoAnim += dt;
+    else
+        m_tiempoAnim = 0.0;
+    actualizarSpriteJugador();
+
+    m_jugador->setPos(aPixelExacto(columnaExacta(m)), aPixelExacto(filaExacta(m)));
+    m_jugador->setVisible(m_engine->jugador().estaVivo());
+
+
+    setPortalAbierto(m_engine->portalAbierto());
+}
+
+void VistaJuego::actualizarSpriteJugador()
+{
+    if (!m_jugador || !m_engine)
+        return;
+    const Movimiento &m = m_engine->movimientoJugador();
+
+    int dir = 1; //abajo
+    switch (m.orientacion) {
+    case Direccion::Arriba:    dir = 0; break;
+    case Direccion::Abajo:     dir = 1; break;
+    case Direccion::Izquierda: dir = 2; break;
+    case Direccion::Derecha:   dir = 3; break;
+    case Direccion::Ninguna:   break;
+    }
+    int cuadro = 0;
+    if (enMovimiento(m)) {
+
+        cuadro = 1 + static_cast<int>(m_tiempoAnim * 12) % (CUADROS_LINK - 1);
+    }
+    const QPixmap &sp = m_spLink[dir][cuadro];
+    m_jugador->setPixmap(sp);
+
+    m_jugador->setOffset((TAM_CELDA - sp.width()) / 2, TAM_CELDA - sp.height());
+}
+
 void VistaJuego::actualizarCelda(int fila, int columna)
 {
-    if (!m_items || !m_mapa || !m_mapa->enLimites(fila, columna))
+    if (!m_items || !m_engine || !m_engine->mapa().enLimites(fila, columna))
         return;
-    const CeldaMapa &celda = m_mapa->celda(fila, columna);
+    const CeldaMapa &celda = m_engine->mapa().celda(fila, columna);
     m_items[fila][columna]->setPixmap(spriteDe(celda));
 
     const QPixmap *encima = spriteEncimaDe(celda);
     m_encima[fila][columna]->setPixmap(encima ? *encima : QPixmap());
     m_encima[fila][columna]->setVisible(encima != nullptr);
+
+
+    bool portalCerrado = celda.tipo == TipoCelda::Vacio && celda.contenido == Contenido::Portal
+                         && !celda.enLlamas && !celda.tieneBomba && !m_portalAbierto;
+    m_encima[fila][columna]->setOpacity(portalCerrado ? 0.5 : 1.0);
 }
 
-void VistaJuego::setVelocidad(double celdasPorSegundo)
+void VistaJuego::setPortalAbierto(bool abierto)
 {
-    if (celdasPorSegundo > 0)
-        m_velocidad = celdasPorSegundo;
+    if (abierto == m_portalAbierto)
+        return;
+    m_portalAbierto = abierto;
+    for (int f = 0; f < m_filas; ++f)
+        for (int c = 0; c < m_columnas; ++c)
+            actualizarCelda(f, c);
 }
 
-bool VistaJuego::esTransitable(int fila, int columna) const
-{
-    return m_mapa && m_mapa->esTransitable(fila, columna);
-}
 
-VistaJuego::Direccion VistaJuego::direccionDeTecla(int tecla)
+Direccion VistaJuego::direccionDeTecla(int tecla)
 {
     switch (tecla) {
-    case Qt::Key_Up:    case Qt::Key_W: return Arriba;
-    case Qt::Key_Down:  case Qt::Key_S: return Abajo;
-    case Qt::Key_Left:  case Qt::Key_A: return Izquierda;
-    case Qt::Key_Right: case Qt::Key_D: return Derecha;
-    default: return Ninguna;
+    case Qt::Key_Up:    case Qt::Key_W: return Direccion::Arriba;
+    case Qt::Key_Down:  case Qt::Key_S: return Direccion::Abajo;
+    case Qt::Key_Left:  case Qt::Key_A: return Direccion::Izquierda;
+    case Qt::Key_Right: case Qt::Key_D: return Direccion::Derecha;
+    default: return Direccion::Ninguna;
     }
 }
 
 void VistaJuego::keyPressEvent(QKeyEvent *event)
 {
-    if (event->key() == Qt::Key_Space && !event->isAutoRepeat()) {
-        //si va a mitad de un paso, la bomba cae en la celda mas cercana
-        int f = m_filaJugador, c = m_colJugador;
-        if (m_pasoActual != Ninguna && m_progreso >= 0.5) {
-            if (m_pasoActual == Arriba) f--;
-            if (m_pasoActual == Abajo) f++;
-            if (m_pasoActual == Izquierda) c--;
-            if (m_pasoActual == Derecha) c++;
-        }
-        emit pedirBomba(f, c);
+    if (event->key() == Qt::Key_Space) {
+        if (!event->isAutoRepeat())
+            emit bombaSolicitada();
         return;
     }
     Direccion d = direccionDeTecla(event->key());
-    if (d == Ninguna) {
+    if (d == Direccion::Ninguna) {
         QGraphicsView::keyPressEvent(event);
         return;
     }
     if (event->isAutoRepeat())
         return;
     m_teclaActual = d;
-    if (m_pasoActual == Ninguna) {
-        m_mirando = d;
-        actualizarSpriteJugador();
-    }
-    if (m_pasoActual == Ninguna && intentarIniciarPaso()) {
-        m_reloj.start();
-        m_timer->start();
-    }
+    emit intencionCambiada(d);
 }
 
 void VistaJuego::keyReleaseEvent(QKeyEvent *event)
 {
     if (event->isAutoRepeat())
         return;
-    if (direccionDeTecla(event->key()) == m_teclaActual)
-        m_teclaActual = Ninguna;
+    Direccion d = direccionDeTecla(event->key());
+    if (d != Direccion::Ninguna && d == m_teclaActual) {
+        m_teclaActual = Direccion::Ninguna;
+        emit intencionCambiada(Direccion::Ninguna);
+    }
     QGraphicsView::keyReleaseEvent(event);
 }
 
 void VistaJuego::focusOutEvent(QFocusEvent *event)
 {
-    m_teclaActual = Ninguna;
+    m_teclaActual = Direccion::Ninguna;
+    emit intencionCambiada(Direccion::Ninguna);
     QGraphicsView::focusOutEvent(event);
-}
-
-bool VistaJuego::intentarIniciarPaso()
-{
-    if (m_teclaActual == Ninguna || !m_jugador)
-        return false;
-    int df = 0, dc = 0;
-    switch (m_teclaActual) {
-    case Arriba:    df = -1; break;
-    case Abajo:     df = 1;  break;
-    case Izquierda: dc = -1; break;
-    case Derecha:   dc = 1;  break;
-    case Ninguna:   break;
-    }
-    if (!esTransitable(m_filaJugador + df, m_colJugador + dc))
-        return false;
-    m_pasoActual = m_teclaActual;
-    m_mirando = m_teclaActual;
-    m_progreso = 0.0;
-    return true;
-}
-
-void VistaJuego::tickMovimiento()
-{
-    if (m_pasoActual == Ninguna) {
-        m_timer->stop();
-        return;
-    }
-
-    int df = 0, dc = 0;
-    switch (m_pasoActual) {
-    case Arriba:    df = -1; break;
-    case Abajo:     df = 1;  break;
-    case Izquierda: dc = -1; break;
-    case Derecha:   dc = 1;  break;
-    case Ninguna:   break;
-    }
-
-    double segundos = m_reloj.restart() / 1000.0;
-    m_progreso += m_velocidad * segundos;
-    m_tiempoAnim += segundos;
-    if (m_progreso >= 1.0) {
-        m_filaJugador += df;
-        m_colJugador += dc;
-        m_jugador->setPos(aPixel(m_colJugador), aPixel(m_filaJugador));
-        m_pasoActual = Ninguna;
-        emit jugadorLlegoA(m_filaJugador, m_colJugador);
-        if (!intentarIniciarPaso()) {
-            m_timer->stop();
-            m_tiempoAnim = 0.0;
-        }
-        actualizarSpriteJugador();
-        return;
-    }
-    actualizarSpriteJugador();
-
-    qreal x = aPixel(m_colJugador) + dc * m_progreso * TAM_CELDA;
-    qreal y = aPixel(m_filaJugador) + df * m_progreso * TAM_CELDA;
-    m_jugador->setPos(x, y);
 }

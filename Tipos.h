@@ -57,6 +57,16 @@ struct CeldaMapa {
     bool tieneBomba = false;
     bool enLlamas = false;
 };
+
+struct ResumenPartida {
+    int celdasRecorridas = 0;
+    int bombasColocadas = 0;
+    int bloquesDestruidos = 0;
+    int objetosRecogidos = 0;
+    int enemigosEliminados = 0;
+    bool portalAlcanzado = false;
+};
+
 //Constantes solicitadas en varias clases:
 
 
@@ -65,7 +75,10 @@ struct CeldaMapa {
 constexpr int RESISTENCIA_DESTRUCTIBLE = 1;
 constexpr int RESISTENCIA_REFORZADO = 2;
 constexpr Posicion INICIO_JUGADOR={1,1};
-
+// Limites de tamaño del mapa (deben ser impares: borde + pilares)
+constexpr int DIMENSION_MINIMA = 5;
+constexpr int FILAS_MAXIMAS = 15;
+constexpr int COLUMNAS_MAXIMAS = 21;
 
 
 

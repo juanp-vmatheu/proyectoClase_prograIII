@@ -1,86 +1,158 @@
 #include "VentanaJuego.h"
 #include "VistaJuego.h"
-#include "ColaBombas.h"
 
-#include <QDebug>
+#include "FuentePixel.h"
+#include "Graficos.h"
+#include "VentanaInstrucciones.h"
+
+#include <QIcon>
+#include <QPainter>
+#include <QPushButton>
+#include <QShortcut>
 #include <QString>
 #include <QTimer>
 
 VentanaJuego::VentanaJuego(QWidget *parent)
     : QMainWindow(parent),
-    m_mapa(FILAS, COLUMNAS),
+    m_engine(),
     m_vista(new VistaJuego(this)),
-    m_bombas(nullptr)
+    m_bucle(new QTimer(this)),
+    m_botonAyuda(new QPushButton(m_vista))
 {
-    ParametrosTerreno p = { 30, 10, 2, 2, 2, 5 };
-    m_mapa.generarNivel(p);
-    m_mapa.imprimir();
 
-    m_vista->cargarMapa(&m_mapa, INICIO_JUGADOR.filas, INICIO_JUGADOR.columnas);
-    m_vista->setVelocidad(m_jugador.velocidad());
+    connect(m_vista, &VistaJuego::intencionCambiada, &m_engine, &JuegoEngine::setIntencion);
+    connect(m_vista, &VistaJuego::bombaSolicitada, &m_engine, &JuegoEngine::colocarBomba);
 
-    //las bombas modifican el mapa y avisan a la vista que celda redibujar
-    m_bombas = new ColaBombas(&m_mapa);
-    connect(m_bombas, &ColaBombas::celdaCambio, m_vista, &VistaJuego::actualizarCelda);
-    connect(m_bombas, &ColaBombas::llamaEn, this, [this](int f, int c) {
-        if (f == m_vista->filaJugador() && c == m_vista->columnaJugador()) {
-            revisarGolpe(f, c);
-        }
-    });
-    connect(m_vista, &VistaJuego::pedirBomba, this, [this](int f, int c) {
-        ponerBomba(f, c);
-    });
-    connect(m_vista, &VistaJuego::jugadorLlegoA, this, [this](int f, int c) {
-        revisarGolpe(f, c);
+
+    connect(&m_engine, &JuegoEngine::celdaCambio, m_vista, &VistaJuego::actualizarCelda);
+    connect(&m_engine, &JuegoEngine::jugadorCambio, this, &VentanaJuego::actualizarTitulo);
+    connect(&m_engine, &JuegoEngine::estadoCambio, this, &VentanaJuego::alCambiarEstado);
+    connect(&m_engine, &JuegoEngine::portalCerrado, this, [this]() {
+        mostrarAviso("Elimina a todos los enemigos para usar el portal");
     });
 
-    //cada 100 ms se descuenta el tiempo de inmunidad del jugador
-    QTimer *reloj = new QTimer(this);
-    connect(reloj, &QTimer::timeout, this, [this]() {
-        m_jugador.actualizar(MS_RELOJ / 1000.0);
-    });
-    reloj->start(MS_RELOJ);
+    connect(m_bucle, &QTimer::timeout, this, &VentanaJuego::tick);
+
+
+    QPixmap imagen(TAM_BOTON_AYUDA, TAM_BOTON_AYUDA);
+    imagen.fill(Qt::transparent);
+    QPainter pintor(&imagen);
+    FuentePixel fuenteOro(QColor(248, 208, 56));
+    dibujarBotonAyuda(pintor, cargarHoja(":/sprites/zelda/fuentes.png"), fuenteOro,
+                      QRect(0, 0, TAM_BOTON_AYUDA, TAM_BOTON_AYUDA));
+    pintor.end();
+    m_botonAyuda->setIcon(QIcon(imagen));
+    m_botonAyuda->setIconSize(imagen.size());
+    m_botonAyuda->setStyleSheet("border: none; background: transparent;");
+    m_botonAyuda->setFocusPolicy(Qt::NoFocus);
+    m_botonAyuda->setCursor(Qt::PointingHandCursor);
+    connect(m_botonAyuda, &QPushButton::clicked, this, &VentanaJuego::abrirAyuda);
+
+    QShortcut *teclaAyuda = new QShortcut(QKeySequence(Qt::Key_F1), this);
+    connect(teclaAyuda, &QShortcut::activated, this, &VentanaJuego::abrirAyuda);
 
     setCentralWidget(m_vista);
-    actualizarTitulo();
+
+
+    m_engine.nuevaPartida();
+    mostrarNivel();
+
+    m_reloj.start();
+    m_bucle->start(MS_POR_TICK);
+}
+
+
+VentanaJuego::~VentanaJuego()
+{
+    m_bucle->stop();
+}
+
+void VentanaJuego::mostrarNivel()
+{
+    m_vista->cargar(&m_engine);
+    m_botonAyuda->setGeometry(rectBotonAyuda(m_vista->width()));
+    m_botonAyuda->raise();
     adjustSize();
     setFixedSize(sizeHint());
     m_vista->setFocus();
+    m_reloj.restart();
+    actualizarTitulo();
 }
 
-//las bombas se borran antes que el mapa porque al limpiarse lo usan
-VentanaJuego::~VentanaJuego()
+
+void VentanaJuego::tick()
 {
-    delete m_bombas;
-    m_bombas = nullptr;
+    const double dt = static_cast<double>(m_reloj.restart()) / 1000.0;
+    m_engine.actualizar(dt);   //1) la logica avanza
+    m_vista->sincronizar(dt);  //2) la vista copia lo que ve
+    actualizarTitulo();        //solo cambia el titulo si el texto cambio
 }
 
-void VentanaJuego::ponerBomba(int f, int c)
+void VentanaJuego::alCambiarEstado(EstadoPartida estado)
 {
-    if (!m_jugador.puedeColocarBomba(m_bombas->bombasActivas())) {
-        return;
+    switch (estado) {
+    case EstadoPartida::NivelCompletado:
+        //Provisional hasta tener la pantalla de resumen: pasa solo en 2 s
+        mostrarAviso("¡Nivel completado!");
+        QTimer::singleShot(2000, this, [this]() {
+            if (m_engine.avanzarNivel())
+                mostrarNivel();
+        });
+        break;
+    case EstadoPartida::JuegoTerminado:
+        mostrarAviso(m_engine.esTutorial() ? "¡Tutorial completado!" : "¡Ganaste el juego!");
+        break;
+    case EstadoPartida::GameOver:
+        mostrarAviso("GAME OVER");
+        break;
+    case EstadoPartida::SinIniciar:
+    case EstadoPartida::Jugando:
+        break;
     }
-    m_bombas->colocar(f, c, m_jugador.alcanceLlama());
 }
 
-void VentanaJuego::revisarGolpe(int f, int c)
+
+void VentanaJuego::mostrarAviso(const QString &texto)
 {
-    if (!m_mapa.enLimites(f, c) || !m_mapa.celda(f, c).enLlamas) {
-        return;
-    }
-    if (m_jugador.perderVidas()) {
-        qDebug() << "[JUGADOR]: perdio una vida, quedan" << m_jugador.vidas();
-        actualizarTitulo();
+    m_aviso = texto;
+    actualizarTitulo();
+    if (m_engine.estado() == EstadoPartida::Jugando) {
+        //los avisos durante el juego se borran solos
+        QTimer::singleShot(2000, this, [this, texto]() {
+            if (m_aviso == texto) {
+                m_aviso.clear();
+                actualizarTitulo();
+            }
+        });
     }
 }
 
 void VentanaJuego::actualizarTitulo()
 {
-    QString titulo = "Bomberman - Programacion III  |  Vidas: " + QString::number(m_jugador.vidas());
-    if (!m_jugador.estaVivo()) {
-        titulo += "  |  GAME OVER";
+    const Jugador &j = m_engine.jugador();
+    QString titulo = QString("Bomberman  |  Nivel %1  |  Vidas: %2  |  Puntaje: %3")
+                         .arg(m_engine.nivel()).arg(j.vidas()).arg(m_engine.puntaje());
+    if (m_engine.tiempoRestante() > 0)
+        titulo += QString("  |  Tiempo: %1").arg(m_engine.tiempoRestante());
+    if (!m_aviso.isEmpty())
+        titulo += "  |  " + m_aviso;
+
+    if (titulo != m_titulo) {
+        m_titulo = titulo;
+        setWindowTitle(m_titulo);
     }
-    setWindowTitle(titulo);
+}
+
+
+void VentanaJuego::abrirAyuda()
+{
+    m_bucle->stop();
+    m_engine.setIntencion(Direccion::Ninguna);
+    VentanaInstrucciones ayuda(this);
+    ayuda.exec();
+    m_reloj.restart();
+    m_bucle->start(MS_POR_TICK);
+    m_vista->setFocus();
 }
 
 QGraphicsScene *VentanaJuego::escena() const
