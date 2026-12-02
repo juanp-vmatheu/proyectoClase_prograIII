@@ -3,6 +3,8 @@
 
 #include "FuentePixel.h"
 #include "Graficos.h"
+#include "PantallaGameOver.h"
+#include "Sonido.h"
 #include "VentanaInstrucciones.h"
 
 #include <QIcon>
@@ -12,12 +14,14 @@
 #include <QString>
 #include <QTimer>
 
-VentanaJuego::VentanaJuego(QWidget *parent)
+VentanaJuego::VentanaJuego(Sonido *sonido, int nivelInicial, QWidget *parent)
     : QMainWindow(parent),
     m_engine(),
     m_vista(new VistaJuego(this)),
     m_bucle(new QTimer(this)),
-    m_botonAyuda(new QPushButton(m_vista))
+    m_botonAyuda(new QPushButton(m_vista)),
+    m_gameOver(new PantallaGameOver(m_vista)),
+    m_sonido(sonido)
 {
 
     connect(m_vista, &VistaJuego::intencionCambiada, &m_engine, &JuegoEngine::setIntencion);
@@ -30,6 +34,11 @@ VentanaJuego::VentanaJuego(QWidget *parent)
     connect(&m_engine, &JuegoEngine::portalCerrado, this, [this]() {
         mostrarAviso("Elimina a todos los enemigos para usar el portal");
     });
+
+    connect(&m_engine, &JuegoEngine::celdaCambio, this, &VentanaJuego::sonarCelda);
+    connect(&m_engine, &JuegoEngine::jugadorCambio, this, &VentanaJuego::sonarJugador);
+    connect(m_gameOver, &PantallaGameOver::reintentar, this, &VentanaJuego::reintentar);
+    connect(m_gameOver, &PantallaGameOver::salirAlMenu, this, &VentanaJuego::close);
 
     connect(m_bucle, &QTimer::timeout, this, &VentanaJuego::tick);
 
@@ -54,7 +63,7 @@ VentanaJuego::VentanaJuego(QWidget *parent)
     setCentralWidget(m_vista);
 
 
-    m_engine.nuevaPartida();
+    m_engine.iniciarEnNivel(nivelInicial);   //[cambio] antes: nuevaPartida() (nivel 1)
     mostrarNivel();
 
     m_reloj.start();
@@ -70,6 +79,9 @@ VentanaJuego::~VentanaJuego()
 void VentanaJuego::mostrarNivel()
 {
     m_vista->cargar(&m_engine);
+    m_vidasAntes = m_engine.jugador().vidas();
+    m_puntajeAntes = m_engine.puntaje();
+    m_sonido->tocarNivel(m_engine.nivel());
     m_botonAyuda->setGeometry(rectBotonAyuda(m_vista->width()));
     m_botonAyuda->raise();
     adjustSize();
@@ -90,6 +102,11 @@ void VentanaJuego::tick()
 
 void VentanaJuego::alCambiarEstado(EstadoPartida estado)
 {
+    //[cambio] se avisa que nivel se gano (lo usa el mapa de niveles)
+    if ((estado == EstadoPartida::NivelCompletado || estado == EstadoPartida::JuegoTerminado)
+        && !m_engine.esTutorial())
+        emit nivelSuperado(m_engine.nivel());
+
     switch (estado) {
     case EstadoPartida::NivelCompletado:
         //Provisional hasta tener la pantalla de resumen: pasa solo en 2 s
@@ -103,7 +120,10 @@ void VentanaJuego::alCambiarEstado(EstadoPartida estado)
         mostrarAviso(m_engine.esTutorial() ? "¡Tutorial completado!" : "¡Ganaste el juego!");
         break;
     case EstadoPartida::GameOver:
-        mostrarAviso("GAME OVER");
+        m_sonido->tocarMusica(Musica::Ninguna);
+        m_sonido->tocarEfecto(Efecto::GameOver);
+        m_botonAyuda->hide();
+        m_gameOver->mostrar(m_engine.puntaje());
         break;
     case EstadoPartida::SinIniciar:
     case EstadoPartida::Jugando:
@@ -111,6 +131,39 @@ void VentanaJuego::alCambiarEstado(EstadoPartida estado)
     }
 }
 
+
+void VentanaJuego::reintentar()
+{
+    if (!m_engine.reintentarNivel())
+        return;
+    m_aviso.clear();
+    m_botonAyuda->show();
+    mostrarNivel();
+}
+
+//Los sonidos se sacan de los avisos que ya manda el engine
+void VentanaJuego::sonarCelda(int fila, int columna)
+{
+    if (m_engine.estado() != EstadoPartida::Jugando)
+        return;
+    const CeldaMapa &celda = m_engine.mapa().celda(fila, columna);
+    if (celda.enLlamas)
+        m_sonido->tocarEfecto(Efecto::Explosion);
+    else if (celda.tieneBomba)
+        m_sonido->tocarEfecto(Efecto::Bomba);
+}
+
+void VentanaJuego::sonarJugador()
+{
+    const int vidas = m_engine.jugador().vidas();
+    const int puntaje = m_engine.puntaje();
+    if (vidas < m_vidasAntes)
+        m_sonido->tocarEfecto(Efecto::Golpe);
+    else if (puntaje > m_puntajeAntes)
+        m_sonido->tocarEfecto(Efecto::Objeto);
+    m_vidasAntes = vidas;
+    m_puntajeAntes = puntaje;
+}
 
 void VentanaJuego::mostrarAviso(const QString &texto)
 {
@@ -130,8 +183,11 @@ void VentanaJuego::mostrarAviso(const QString &texto)
 void VentanaJuego::actualizarTitulo()
 {
     const Jugador &j = m_engine.jugador();
-    QString titulo = QString("Bomberman  |  Nivel %1  |  Vidas: %2  |  Puntaje: %3")
-                         .arg(m_engine.nivel()).arg(j.vidas()).arg(m_engine.puntaje());
+    //[cambio] el nivel 4 se muestra como "Nivel oculto"
+    QString nombreNivel = (m_engine.nivel() == NIVEL_OCULTO) ? QString("Nivel oculto")
+                                                              : QString("Nivel %1").arg(m_engine.nivel());
+    QString titulo = QString("Bomberman  |  %1  |  Vidas: %2  |  Puntaje: %3")
+                         .arg(nombreNivel).arg(j.vidas()).arg(m_engine.puntaje());
     if (m_engine.tiempoRestante() > 0)
         titulo += QString("  |  Tiempo: %1").arg(m_engine.tiempoRestante());
     if (!m_aviso.isEmpty())
@@ -146,6 +202,8 @@ void VentanaJuego::actualizarTitulo()
 
 void VentanaJuego::abrirAyuda()
 {
+    if (m_gameOver->isVisible())
+        return;
     m_bucle->stop();
     m_engine.setIntencion(Direccion::Ninguna);
     VentanaInstrucciones ayuda(this);

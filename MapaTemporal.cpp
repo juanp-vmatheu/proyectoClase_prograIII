@@ -405,3 +405,15 @@ void MapaBomberman::imprimir()
         qDebug().noquote() << linea;
     }
 }
+
+//[cambio] (enemigos) agregado para que los enemigos suelten bonificaciones.
+//Solo pone el objeto si la celda esta vacia y no tiene nada encima.
+bool MapaBomberman::soltarContenido(int f, int c, Contenido contenido)
+{
+    if (!enLimites(f, c) || mapa[f][c].tipo != TipoCelda::Vacio
+        || mapa[f][c].contenido != Contenido::Nada) {
+        return false;
+    }
+    mapa[f][c].contenido = contenido;
+    return true;
+}

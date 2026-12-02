@@ -1,5 +1,7 @@
 #include "MenuInicio.h"
 
+#include <QCloseEvent>
+#include <QCoreApplication>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
@@ -162,14 +164,23 @@ void MenuInicio::activar(int opcion)
         break;
     case Tienda:
     case Records:
-    case Opciones:
         //estas pantallas vienen en las siguientes fases
         mostrarAviso("Disponible pronto");
+        break;
+    case Opciones:
+        emit abrirOpciones();
         break;
     case Salir:
         close();
         break;
     }
+}
+
+//Cerrar el menu cierra todo el programa
+void MenuInicio::closeEvent(QCloseEvent *event)
+{
+    event->accept();
+    QCoreApplication::quit();
 }
 
 void MenuInicio::abrirAyuda()

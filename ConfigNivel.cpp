@@ -56,6 +56,22 @@ ConfigNivel obtenerConfigNivel(int numero)
         c.eliteAlAgotarTiempo = 3;
         break;
 
+    case NIVEL_OCULTO:
+        //[cambio] Nivel oculto (extra): mezcla los 3 tipos de enemigo,
+        //mas rapidos que en el nivel 3, con reforzados, bonus y elite.
+        c.nombre = "Camara Secreta";
+        c.filas = 15;
+        c.columnas = 19;
+        c.terreno = { 50, 35, 2, 2, 2, 8 };
+        c.enemigosBasicos = 3;
+        c.enemigosPerseguidores = 3;
+        c.enemigosEspectrales = 3;
+        c.factorVelocidadEnemigos = 1.4;
+        c.tiempoLimite = 150;
+        c.eliteAlAgotarTiempo = 3;
+        c.enemigosSueltanBonus = true;
+        break;
+
     default:
 
         c.nombre = "Nivel invalido";

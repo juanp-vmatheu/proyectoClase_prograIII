@@ -8,6 +8,7 @@
 #include <QKeyEvent>
 #include <QPainter>
 
+#include "Graficos.h"
 #include "JuegoEngine.h"
 
 namespace {
@@ -36,6 +37,11 @@ VistaJuego::~VistaJuego()
 
 void VistaJuego::liberarItems()
 {
+    //[cambio] arreglo de enemigos (los items los borra la escena)
+    delete[] itemsEnemigo;
+    itemsEnemigo = nullptr;
+    capacidadEnemigos = 0;
+
     if (!m_items)
         return;
 
@@ -125,8 +131,15 @@ void VistaJuego::cargarSprites()
     m_spMejorFlama     = recortarCentrado(objetos, 217,  56, 14, 16, QColor(230, 60, 60));   //bomba roja
     m_spMejorBomba     = recortarCentrado(objetos,  72,  56, 16, 16, QColor(70, 70, 230));   //grupo de bombas
     m_spMejorVelocidad = recortarCentrado(objetos, 185, 168, 15, 16, QColor(60, 200, 230));  //aletas
-    m_spMoneda         = recortarCentrado(objetos,  36, 249,  8, 14, QColor(240, 210, 40));  //rupia verde
     m_spPortal         = recortarCentrado(objetos, 159, 193, 10, 14, QColor(150, 60, 200));  //cristal
+
+    //sprites propios (assets/propios): si falta el archivo sale el color
+    m_spMoneda = cargarPropio("moneda", TAM_CELDA, QColor(240, 210, 40));
+    const QColor marcaEnemigo[TOTAL_ENEMIGOS] = { QColor(230, 230, 230), QColor(230, 140, 40),
+                                                  QColor(200, 60, 60) };
+    for (int i = 0; i < TOTAL_ENEMIGOS; ++i) {
+        m_spEnemigo[i] = cargarPropio(QString("enemigo%1").arg(i + 1), TAM_CELDA, marcaEnemigo[i]);
+    }
 }
 
 
@@ -279,6 +292,8 @@ void VistaJuego::sincronizar(double dt)
     m_jugador->setPos(aPixelExacto(columnaExacta(m)), aPixelExacto(filaExacta(m)));
     m_jugador->setVisible(m_engine->jugador().estaVivo());
 
+    sincronizarEnemigos();   //[cambio]
+
 
     setPortalAbierto(m_engine->portalAbierto());
 }
@@ -306,6 +321,63 @@ void VistaJuego::actualizarSpriteJugador()
     m_jugador->setPixmap(sp);
 
     m_jugador->setOffset((TAM_CELDA - sp.width()) / 2, TAM_CELDA - sp.height());
+}
+
+//Enemigo de cada nivel (1, 2 o 3).
+//[cambio] se llama con el TipoEnemigo: Basico=1 (nivel 1), Perseguidor=2
+//(nivel 2), Espectral=3 (nivel 3). Asi en el nivel 3 y en el oculto, que
+//mezclan tipos, cada enemigo se ve con el sprite de su clase.
+const QPixmap &VistaJuego::spriteEnemigo(int nivel) const
+{
+    if (nivel < 1 || nivel > TOTAL_ENEMIGOS)
+        nivel = 1;
+    return m_spEnemigo[nivel - 1];
+}
+
+//[cambio] Crece el arreglo de items si hay mas enemigos que items
+//(por ejemplo cuando salen los elite). Se copia a un arreglo nuevo.
+void VistaJuego::asegurarItemsEnemigo(int cantidad)
+{
+    if (cantidad <= capacidadEnemigos)
+        return;
+    int nuevaCapacidad = cantidad + 4;
+    QGraphicsPixmapItem **nuevo = new QGraphicsPixmapItem *[nuevaCapacidad];
+    for (int i = 0; i < capacidadEnemigos; ++i)
+        nuevo[i] = itemsEnemigo[i];
+    for (int i = capacidadEnemigos; i < nuevaCapacidad; ++i) {
+        nuevo[i] = m_escena->addPixmap(QPixmap());
+        nuevo[i]->setZValue(8);   //encima de bombas/objetos, debajo del jugador
+        nuevo[i]->setVisible(false);
+    }
+    delete[] itemsEnemigo;
+    itemsEnemigo = nuevo;
+    capacidadEnemigos = nuevaCapacidad;
+}
+
+//[cambio] Solo copia lo que dice el engine: posicion y tipo de cada enemigo.
+//La vista no decide nada de los enemigos, solo los dibuja.
+void VistaJuego::sincronizarEnemigos()
+{
+    const ColaEnemigos &lista = m_engine->enemigos();
+    asegurarItemsEnemigo(lista.cantidad());
+
+    int i = 0;
+    for (const NodoEnemigo *aux = lista.primero(); aux != nullptr; aux = aux->siguiente) {
+        const Enemigo *e = aux->dato;
+        const Movimiento &m = e->movimiento();
+        QGraphicsPixmapItem *item = itemsEnemigo[i];
+
+        item->setPixmap(spriteEnemigo(static_cast<int>(e->tipo())));
+        item->setPos(aPixelExacto(columnaExacta(m)), aPixelExacto(filaExacta(m)));
+        //el espectral se ve medio transparente cuando cruza un bloque
+        Posicion p = e->celda();
+        bool dentroDeBloque = m_engine->mapa().celda(p.filas, p.columnas).tipo != TipoCelda::Vacio;
+        item->setOpacity(dentroDeBloque ? 0.55 : 1.0);
+        item->setVisible(true);
+        ++i;
+    }
+    for (; i < capacidadEnemigos; ++i)
+        itemsEnemigo[i]->setVisible(false);
 }
 
 void VistaJuego::actualizarCelda(int fila, int columna)

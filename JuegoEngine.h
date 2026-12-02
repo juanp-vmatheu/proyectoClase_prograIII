@@ -7,6 +7,7 @@
 #include "MapaTemporal.h"
 #include "ConfigNivel.h"
 #include "Jugador.h"
+#include "ColaEnemigos.h"   //[cambio] enemigos
 
 class ColaBombas;
 
@@ -31,6 +32,9 @@ constexpr int PUNTOS_MONEDA = 50;
 constexpr int PUNTOS_POWERUP = 20;
 constexpr int PUNTOS_NIVEL_COMPLETADO = 1000;
 constexpr int PUNTOS_POR_SEGUNDO_RESTANTE = 10;
+//[cambio] velocidad base de los enemigos (celdas por segundo);
+//se multiplica por factorVelocidadEnemigos de cada nivel. El jugador camina a 4.
+constexpr double VELOCIDAD_ENEMIGO = 2.0;
 
 
 class JuegoEngine : public QObject
@@ -43,6 +47,7 @@ public:
 
     //ciclo
     bool nuevaPartida();
+    bool iniciarEnNivel(int numero);   //[cambio] desde el mapa de niveles (1..4)
     bool iniciarTutorial();
     bool avanzarNivel();
     bool reintentarNivel();
@@ -66,6 +71,8 @@ public:
     int puntajeDelNivel() const { return m_puntaje - m_puntajeInicioNivel; }
     int tiempoRestante() const;           //segundos enteros, para el panel
     const ResumenPartida &resumen() const { return m_resumen; }
+    const ColaEnemigos &enemigos() const { return listaEnemigos; }   //[cambio] la vista los dibuja
+    int enemigosVivos() const;   //[cambio] paso a public para el panel
 
 signals:
     void celdaCambio(int fila, int columna);
@@ -87,11 +94,19 @@ private:
     EventoCelda jugadorLlegoA(int fila, int columna);
 
     void actualizarTiempo(double dt);
-    int enemigosVivos() const;
+
+    //[cambio] enemigos
+    void crearEnemigos(const ConfigNivel &cfg);
+    void soltarElite(int cantidad);
+    Posicion celdaParaEnemigo() const;
+    void moverEnemigos(double dt);
+    void sumarEnemigosEliminados(int puntos, int eliminados);
+    void soltarBonus(int fila, int columna);
 
     MapaBomberman m_mapa;
     Jugador m_jugador;
     ColaBombas *m_bombas;
+    ColaEnemigos listaEnemigos;   //[cambio] lista enlazada de Enemigo* (polimorfica)
     Movimiento m_movJugador;
     Direccion m_intencion;
 

@@ -11,6 +11,8 @@ using namespace std;
 
 constexpr int TOTAL_NIVELES=3;
 constexpr int NIVEL_TUTORIAL = 0;
+//[cambio] (mapa de niveles) nivel extra que se abre al superar el nivel 3
+constexpr int NIVEL_OCULTO = 4;
 struct ConfigNivel{
     int numero=0;
     string nombre;
