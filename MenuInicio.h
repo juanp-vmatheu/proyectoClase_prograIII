@@ -23,12 +23,14 @@ public:
 signals:
     void jugarHistoria();//se eligio "Modo historia"
     void jugarLibre();//se eligio "Modo libre"
+    void abrirOpciones();//se eligio "Opciones"
 
 protected:
     void paintEvent(QPaintEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
+    void closeEvent(QCloseEvent *event) override;
 
 private:
     enum Opcion { Historia, Libre, Tienda, Records, Opciones, Salir, TOTAL_OPCIONES };

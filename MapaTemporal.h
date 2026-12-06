@@ -45,6 +45,9 @@ public:
     bool ponerLlamas(int f, int c);
     void quitarLlama(int f, int c);
     Contenido recogerContenido(int f, int c);
+    //[cambio] (enemigos) deja un objeto en una celda vacia sin contenido.
+    //Lo usa el engine cuando un enemigo del nivel 2 suelta una bonificacion.
+    bool soltarContenido(int f, int c, Contenido contenido);
 
     //Funcion para probar en consola;
     void imprimir();

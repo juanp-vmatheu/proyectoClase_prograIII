@@ -23,6 +23,7 @@ public:
     VistaJuego &operator=(const VistaJuego &) = delete;
 
     void cargar(const JuegoEngine *engine);
+    const QPixmap &spriteEnemigo(int nivel) const;
     void sincronizar(double dt);
 
 public slots:
@@ -54,6 +55,9 @@ private:
     void actualizarSpriteJugador();
     void setPortalAbierto(bool abierto);
     void liberarItems();
+    //[cambio] enemigos: un item de la escena por enemigo
+    void asegurarItemsEnemigo(int cantidad);
+    void sincronizarEnemigos();
 
     QGraphicsScene *m_escena;
     const JuegoEngine *m_engine = nullptr;   //solo lectura
@@ -75,6 +79,8 @@ private:
     QPixmap m_spMejorBomba;
     QPixmap m_spMejorVelocidad;
     QPixmap m_spMoneda;
+    static const int TOTAL_ENEMIGOS = 3;
+    QPixmap m_spEnemigo[TOTAL_ENEMIGOS];   //uno por nivel
     bool m_portalAbierto = false;
 
     //Link: 4 direcciones (arriba, abajo, izquierda, derecha) x 8 cuadros.
@@ -82,6 +88,11 @@ private:
     static const int CUADROS_LINK = 8;
     QPixmap m_spLink[4][CUADROS_LINK];
     QGraphicsPixmapItem *m_jugador = nullptr;
+
+    //[cambio] arreglo dinamico de items para dibujar a los enemigos.
+    //Los items son de la escena (ella los borra); el arreglo es nuestro.
+    QGraphicsPixmapItem **itemsEnemigo = nullptr;
+    int capacidadEnemigos = 0;
     double m_tiempoAnim = 0.0;
 
     Direccion m_teclaActual = Direccion::Ninguna;

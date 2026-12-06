@@ -2,6 +2,7 @@
 #define GRAFICOS_H
 
 #include <QColor>
+#include <QFont>
 #include <QPixmap>
 #include <QRect>
 #include "FuentePixel.h"
@@ -37,5 +38,13 @@ static const int TAM_BOTON_AYUDA = 48;
 QRect rectBotonAyuda(int anchoVentana);
 void dibujarBotonAyuda(QPainter &p, const QPixmap &hojaFuentes, const FuentePixel &fuente,
                        const QRect &destino);
+
+//Sprite propio de assets/propios (":/propios/nombre.png"), escalado a
+//tam x tam sin deformarlo. Si no existe se dibuja un cuadro del color marcador.
+QPixmap cargarPropio(const QString &nombre, int tam, const QColor &marcador);
+
+//Fuente de las pantallas de game over y opciones. Si en recursos.qrc
+//existe ":/propios/fuente.ttf" se usa esa; si no, Consolas.
+QFont fuentePropia(int puntos, bool negrita = false);
 
 #endif // GRAFICOS_H

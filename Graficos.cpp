@@ -1,5 +1,6 @@
 #include "Graficos.h"
 
+#include <QFontDatabase>
 #include <QImage>
 #include <QPainter>
 
@@ -129,4 +130,41 @@ void dibujarBotonAyuda(QPainter &p, const QPixmap &hojaFuentes, const FuentePixe
     dibujarMarco(p, hojaFuentes, d, 2);
     int y = d.top() + (d.height() - fuente.alto(2)) / 2;
     fuente.dibujarCentrado(p, d.center().x() + 1, y, "?", 2);
+}
+
+QPixmap cargarPropio(const QString &nombre, int tam, const QColor &marcador)
+{
+    QPixmap celda(tam, tam);
+    celda.fill(Qt::transparent);
+    QPainter p(&celda);
+
+    QImage original(":/propios/" + nombre + ".png");
+    if (original.isNull()) {
+        p.fillRect(tam / 8, tam / 8, tam * 3 / 4, tam * 3 / 4, marcador);
+        return celda;
+    }
+    //el color de la esquina de arriba a la izquierda se toma como fondo
+    //y se vuelve transparente (si la imagen ya tiene fondo transparente no cambia nada)
+    QColor fondo = original.pixelColor(0, 0);
+    QPixmap imagen = (fondo.alpha() == 255) ? cargarHoja(":/propios/" + nombre + ".png", fondo)
+                                            : QPixmap::fromImage(original);
+    imagen = imagen.scaled(tam, tam, Qt::KeepAspectRatio, Qt::FastTransformation);
+    p.drawPixmap((tam - imagen.width()) / 2, (tam - imagen.height()) / 2, imagen);
+    return celda;
+}
+
+QFont fuentePropia(int puntos, bool negrita)
+{
+    static QString familia;
+    if (familia.isEmpty()) {
+        int id = QFontDatabase::addApplicationFont(":/propios/fuente.ttf");
+        if (id >= 0 && !QFontDatabase::applicationFontFamilies(id).isEmpty()) {
+            familia = QFontDatabase::applicationFontFamilies(id).at(0);
+        } else {
+            familia = "Consolas";
+        }
+    }
+    QFont fuente(familia, puntos);
+    fuente.setBold(negrita);
+    return fuente;
 }

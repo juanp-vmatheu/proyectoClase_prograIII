@@ -1,0 +1,26 @@
+Sprites propios del juego. Para cambiar uno:
+1. Guarda tu imagen como .png (fondo transparente) con el mismo nombre.
+2. Reemplaza el archivo de esta carpeta.
+3. Recompila (Compilar > Recompilar todo en Qt Creator).
+
+moneda.png    objeto que se recoge en el mapa
+vendedor.png  personaje de la tienda
+enemigo1.png  enemigo del nivel 1
+enemigo2.png  enemigo del nivel 2
+enemigo3.png  enemigo del nivel 3
+
+Usa un solo cuadro por archivo (no una hoja entera). Lo ideal es 16x16
+o 16x24 pixeles; el juego lo agranda a 48x48 sin deformarlo.
+
+Fuente de game over y opciones (opcional):
+1. Copia tu archivo .ttf a esta carpeta como fuente.ttf.
+2. En recursos.qrc, dentro del bloque /propios, agrega:
+   <file alias="fuente.ttf">assets/propios/fuente.ttf</file>
+3. Recompila. Sin ese archivo se usa Consolas.
+
+Mapa de niveles (modo libre):
+mapa_niveles.png  fondo de la pantalla para elegir nivel (624x600 ideal).
+El que esta ahora es solo un marcador (isla verde). Reemplazalo por tu
+mapa con el mismo nombre y recompila. Si los puntos de los niveles no
+caen donde quieres, cambia POSICION[] al inicio de PantallaNiveles.cpp
+(son fracciones de la ventana: 0.5, 0.5 es el centro).

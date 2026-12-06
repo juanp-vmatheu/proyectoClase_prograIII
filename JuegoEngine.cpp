@@ -1,5 +1,11 @@
 #include "JuegoEngine.h"
 #include "ColaBombas.h"
+//[cambio] las 3 clases hijas de Enemigo
+#include "EnemigoBasico.h"
+#include "EnemigoPerseguidor.h"
+#include "EnemigoEspectral.h"
+#include "EnemigoElite.h"
+#include <QRandomGenerator>
 
 namespace {
 
@@ -11,6 +17,7 @@ JuegoEngine::JuegoEngine(QObject *parent)
     m_mapa(),
     m_jugador(),
     m_bombas(nullptr),
+    listaEnemigos(),
     m_movJugador(),
     m_intencion(Direccion::Ninguna),
     m_config(),
@@ -41,6 +48,18 @@ bool JuegoEngine::nuevaPartida()
     m_puntaje = 0;
     m_tiempoJugado = 0.0;
     return cargarNivel(1);
+}
+
+//[cambio] Igual que nuevaPartida pero empezando en el nivel elegido en el mapa
+bool JuegoEngine::iniciarEnNivel(int numero)
+{
+    if (numero < 1 || numero > NIVEL_OCULTO)
+        return false;
+    m_esTutorial = false;
+    m_jugador.reiniciar();
+    m_puntaje = 0;
+    m_tiempoJugado = 0.0;
+    return cargarNivel(numero);
 }
 
 bool JuegoEngine::iniciarTutorial()
@@ -75,7 +94,7 @@ bool JuegoEngine::cargarNivel(int numero)
 
     delete m_bombas;
     m_bombas = nullptr;
-    //   aqui tambien ira: vaciar la lista de enemigos
+    listaEnemigos.limpiar();   //[cambio] borra (delete) los enemigos del nivel anterior
 
 
     if (!m_mapa.generarNivel(cfg.filas, cfg.columnas, cfg.terreno))
@@ -98,6 +117,8 @@ bool JuegoEngine::cargarNivel(int numero)
     m_movJugador.celda = m_mapa.posicionAparicion();
     m_intencion = Direccion::Ninguna;
 
+    crearEnemigos(cfg);   //[cambio] despues de generar el mapa (necesita celdas libres)
+
     m_estado = EstadoPartida::Jugando;
     emit jugadorCambio();
     emit estadoCambio(m_estado);
@@ -115,6 +136,8 @@ void JuegoEngine::actualizar(double dt)
     m_jugador.actualizar(dt);              //descuenta su inmunidad
     actualizarTiempo(dt);
     moverJugador(dt);
+    if (m_estado == EstadoPartida::Jugando)
+        moverEnemigos(dt);   //[cambio]
 
 
     if (m_estado == EstadoPartida::Jugando) {
@@ -122,6 +145,9 @@ void JuegoEngine::actualizar(double dt)
         if (m_mapa.celda(p.filas, p.columnas).enLlamas)
             herirJugador();
     }
+    //[cambio] tocar a un enemigo tambien quita vida
+    if (m_estado == EstadoPartida::Jugando && listaEnemigos.hayEnemigoEn(celdaJugador()))
+        herirJugador();
 }
 
 void JuegoEngine::actualizarTiempo(double dt)
@@ -132,7 +158,7 @@ void JuegoEngine::actualizarTiempo(double dt)
     if (m_tiempoRestante <= 0.0) {
         m_tiempoRestante = 0.0;
         m_tiempoAgotado = true;
-        //Aqui ira: soltar m_config.eliteAlAgotarTiempo enemigos elite
+        soltarElite(m_config.eliteAlAgotarTiempo);   //[cambio]
     }
 }
 
@@ -166,6 +192,13 @@ void JuegoEngine::alHaberLlama(int fila, int columna)
         return;
     if (mismaCelda(celdaJugador(), Posicion{ fila, columna }))
         herirJugador();
+
+    //[cambio] la llama mata a los enemigos de esa celda
+    int eliminados = 0;
+    int puntos = listaEnemigos.eliminarEn(fila, columna, eliminados);
+    sumarEnemigosEliminados(puntos, eliminados);
+    if (eliminados > 0 && m_config.enemigosSueltanBonus)
+        soltarBonus(fila, columna);   //nivel 2: dejan una bonificacion
 
 }
 
@@ -321,5 +354,91 @@ int JuegoEngine::tiempoRestante() const
 
 int JuegoEngine::enemigosVivos() const
 {
-    return 0;
+    return listaEnemigos.vulnerables();   //[cambio] antes devolvia 0 (los elite no cuentan)
+}
+
+//==================== [cambio] Enemigos ====================
+//Aqui se ve el polimorfismo: las variables son Enemigo* (la clase base)
+//pero cada "new" crea una clase hija distinta. La lista no sabe que tipo
+//es cada uno; al moverlos cada uno usa su propio decidirDireccion().
+
+//Busca una celda libre que no tenga ya otro enemigo y que tenga al menos
+//una salida (para que no nazca encerrado entre bloques). Pocos intentos.
+Posicion JuegoEngine::celdaParaEnemigo() const
+{
+    Posicion p = m_mapa.celdaLibreAleatoria();
+    for (int intento = 0; intento < 30; ++intento) {
+        bool tieneSalida = m_mapa.esTransitable(p.filas - 1, p.columnas)
+                           || m_mapa.esTransitable(p.filas + 1, p.columnas)
+                           || m_mapa.esTransitable(p.filas, p.columnas - 1)
+                           || m_mapa.esTransitable(p.filas, p.columnas + 1);
+        if (tieneSalida && !listaEnemigos.hayEnemigoEn(p))
+            break;
+        p = m_mapa.celdaLibreAleatoria();
+    }
+    return p;
+}
+
+void JuegoEngine::crearEnemigos(const ConfigNivel &cfg)
+{
+    const double rapidez = VELOCIDAD_ENEMIGO * cfg.factorVelocidadEnemigos;
+
+    for (int i = 0; i < cfg.enemigosBasicos; ++i) {
+        Posicion p = celdaParaEnemigo();
+        if (p.filas < 0) return;   //el mapa ya no tiene celdas libres
+        Enemigo *e = new EnemigoBasico(p, rapidez);
+        listaEnemigos.agregar(e);
+    }
+    for (int i = 0; i < cfg.enemigosPerseguidores; ++i) {
+        Posicion p = celdaParaEnemigo();
+        if (p.filas < 0) return;
+        Enemigo *e = new EnemigoPerseguidor(p, rapidez);
+        listaEnemigos.agregar(e);
+    }
+    for (int i = 0; i < cfg.enemigosEspectrales; ++i) {
+        Posicion p = celdaParaEnemigo();
+        if (p.filas < 0) return;
+        Enemigo *e = new EnemigoEspectral(p, rapidez);
+        listaEnemigos.agregar(e);
+    }
+}
+
+//Al acabarse el tiempo salen enemigos elite (invulnerables y rapidos)
+void JuegoEngine::soltarElite(int cantidad)
+{
+    const double rapidez = VELOCIDAD_ENEMIGO * m_config.factorVelocidadEnemigos;
+    for (int i = 0; i < cantidad; ++i) {
+        Posicion p = celdaParaEnemigo();
+        if (p.filas < 0) return;
+        listaEnemigos.agregar(new EnemigoElite(p, rapidez));
+    }
+}
+
+void JuegoEngine::moverEnemigos(double dt)
+{
+    listaEnemigos.actualizarTodos(dt, m_mapa, celdaJugador());
+
+    //si un enemigo camino hacia una llama, muere
+    int eliminados = 0;
+    int puntos = listaEnemigos.eliminarEnLlamas(m_mapa, eliminados);
+    sumarEnemigosEliminados(puntos, eliminados);
+}
+
+//Deja un power-up o moneda al azar donde murio el enemigo
+void JuegoEngine::soltarBonus(int fila, int columna)
+{
+    const Contenido opciones[4] = { Contenido::PowerUpFlama, Contenido::PowerUpBomba,
+                                    Contenido::PowerUpVelocidad, Contenido::Moneda };
+    Contenido c = opciones[QRandomGenerator::global()->bounded(4)];
+    if (m_mapa.soltarContenido(fila, columna, c))
+        emit celdaCambio(fila, columna);
+}
+
+void JuegoEngine::sumarEnemigosEliminados(int puntos, int eliminados)
+{
+    if (eliminados == 0)
+        return;
+    m_puntaje += puntos;
+    m_resumen.enemigosEliminados += eliminados;
+    emit jugadorCambio();   //el titulo muestra el puntaje nuevo
 }

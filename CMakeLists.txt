@@ -39,7 +39,29 @@ add_executable(proyectoClase_prograIII
     VentanaInstrucciones.h
     VentanaInstrucciones.cpp
     Movimiento.h
+    PantallaGameOver.h
+    PantallaGameOver.cpp
+    Sonido.h
+    Sonido.cpp
+    VentanaOpciones.h
+    VentanaOpciones.cpp
     ConfigNivel.cpp
+    Enemigo.h
+    Enemigo.cpp
+    EnemigoBasico.h
+    EnemigoBasico.cpp
+    EnemigoPerseguidor.h
+    EnemigoPerseguidor.cpp
+    EnemigoEspectral.h
+    EnemigoEspectral.cpp
+    EnemigoElite.h
+    EnemigoElite.cpp
+    ProgresoNiveles.h
+    ProgresoNiveles.cpp
+    PantallaNiveles.h
+    PantallaNiveles.cpp
+    ColaEnemigos.h
+    ColaEnemigos.cpp
 
 )
 
