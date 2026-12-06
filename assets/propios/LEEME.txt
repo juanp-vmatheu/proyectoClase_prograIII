@@ -3,14 +3,19 @@ Sprites propios del juego. Para cambiar uno:
 2. Reemplaza el archivo de esta carpeta.
 3. Recompila (Compilar > Recompilar todo en Qt Creator).
 
-moneda.png    objeto que se recoge en el mapa
+moneda_verde.png  moneda que vale 1
+moneda_azul.png   moneda que vale 5
+moneda_roja.png   moneda que vale 20
 vendedor.png  personaje de la tienda
 enemigo1.png  enemigo del nivel 1
 enemigo2.png  enemigo del nivel 2
 enemigo3.png  enemigo del nivel 3
 
-Usa un solo cuadro por archivo (no una hoja entera). Lo ideal es 16x16
+Monedas y vendedor: un solo cuadro por archivo. Lo ideal es 16x16
 o 16x24 pixeles; el juego lo agranda a 48x48 sin deformarlo.
+Enemigos: pueden ser hojas con varios cuadros (abajo, arriba y de lado).
+Donde esta cada cuadro se escribe en VistaJuego::cargarSprites (tabla
+"hojas"); si cambias la hoja, cambia esos numeros.
 
 Fuente de game over y opciones (opcional):
 1. Copia tu archivo .ttf a esta carpeta como fuente.ttf.
