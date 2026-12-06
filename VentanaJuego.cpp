@@ -92,7 +92,7 @@ void VentanaJuego::alCambiarEstado(EstadoPartida estado)
 {
     switch (estado) {
     case EstadoPartida::NivelCompletado:
-        //Provisional hasta tener la pantalla de resumen: pasa solo en 2 s
+
         mostrarAviso("¡Nivel completado!");
         QTimer::singleShot(2000, this, [this]() {
             if (m_engine.avanzarNivel())

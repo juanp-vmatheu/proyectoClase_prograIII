@@ -120,7 +120,7 @@ void VistaJuego::cargarSprites()
     m_spBomba      = recortar(bombas, 2, 34, 16, 16, QColor(20, 20, 20));
     m_spLlama      = recortar(bombas, 177, 24, 32, 32, QColor(250, 160, 30));
 
-    //Objetos (hoja items.png): recortarCentrado no los deforma
+    //Objetos (hoja items.png): recortarCentrado
     //                                       hoja     x    y  ancho alto  color si falla
     m_spMejorFlama     = recortarCentrado(objetos, 217,  56, 14, 16, QColor(230, 60, 60));   //bomba roja
     m_spMejorBomba     = recortarCentrado(objetos,  72,  56, 16, 16, QColor(70, 70, 230));   //grupo de bombas
@@ -136,7 +136,7 @@ void VistaJuego::cargarSpritesLink()
     const int escala = TAM_CELDA / 16;
 
     if (hoja.isNull()) {
-        //respaldo: cuadro blanco como antes
+        //respaldo: cuadro blanco en caso de que no carge png
         QPixmap p(TAM_CELDA, TAM_CELDA + 2 * escala * 4);
         p.fill(QColor(240, 240, 240));
         for (int d = 0; d < 4; ++d)
@@ -339,7 +339,9 @@ void VistaJuego::setPortalAbierto(bool abierto)
 Direccion VistaJuego::direccionDeTecla(int tecla)
 {
     switch (tecla) {
-    case Qt::Key_Up:    case Qt::Key_W: return Direccion::Arriba;
+    case Qt::Key_Up:
+    case Qt::Key_W:
+        return Direccion::Arriba;
     case Qt::Key_Down:  case Qt::Key_S: return Direccion::Abajo;
     case Qt::Key_Left:  case Qt::Key_A: return Direccion::Izquierda;
     case Qt::Key_Right: case Qt::Key_D: return Direccion::Derecha;
