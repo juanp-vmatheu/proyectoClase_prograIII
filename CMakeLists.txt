@@ -12,58 +12,58 @@ set(CMAKE_AUTOUIC ON)
 find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia)
 
 add_executable(proyectoClase_prograIII
-    main.cpp
-    VentanaJuego.h
-    VentanaJuego.cpp
-    VistaJuego.h
-    VistaJuego.cpp
-    MapaTemporal.h
-    MapaTemporal.cpp
-    Tipos.h
-    recursos.qrc
-    Jugador.h
-
-    ConfigNivel.h
-    ConfigNivel.cpp
-    JuegoEngine.cpp
-    JuegoEngine.h
-    Jugador.cpp
-    ColaBombas.h
-    ColaBombas.cpp
-    Graficos.h
-    Graficos.cpp
-    FuentePixel.h
-    FuentePixel.cpp
-    MenuInicio.h
-    MenuInicio.cpp
-    VentanaInstrucciones.h
-    VentanaInstrucciones.cpp
-    Movimiento.h
-    PantallaGameOver.h
-    PantallaGameOver.cpp
-    Sonido.h
-    Sonido.cpp
-    VentanaOpciones.h
-    VentanaOpciones.cpp
-    ConfigNivel.cpp
-    Enemigo.h
-    Enemigo.cpp
-    EnemigoBasico.h
-    EnemigoBasico.cpp
-    EnemigoPerseguidor.h
-    EnemigoPerseguidor.cpp
-    EnemigoEspectral.h
-    EnemigoEspectral.cpp
-    EnemigoElite.h
-    EnemigoElite.cpp
-    ProgresoNiveles.h
-    ProgresoNiveles.cpp
-    PantallaNiveles.h
-    PantallaNiveles.cpp
-    ColaEnemigos.h
-    ColaEnemigos.cpp
-
+    "archivos cpp/main.cpp"
+    "archivos h/VentanaJuego.h"
+    "archivos cpp/VentanaJuego.cpp"
+    "archivos h/VistaJuego.h"
+    "archivos cpp/VistaJuego.cpp"
+    "archivos h/MapaTemporal.h"
+    "archivos cpp/MapaTemporal.cpp"
+    "archivos h/Tipos.h"
+    "archivos h/recursos.qrc"
+    "archivos h/Jugador.h"
+    "archivos h/ConfigNivel.h"
+    "archivos cpp/ConfigNivel.cpp"
+    "archivos cpp/JuegoEngine.cpp"
+    "archivos h/JuegoEngine.h"
+    "archivos cpp/Jugador.cpp"
+    "archivos h/ColaBombas.h"
+    "archivos cpp/ColaBombas.cpp"
+    "archivos h/Graficos.h"
+    "archivos cpp/Graficos.cpp"
+    "archivos h/FuentePixel.h"
+    "archivos cpp/FuentePixel.cpp"
+    "archivos h/MenuInicio.h"
+    "archivos cpp/MenuInicio.cpp"
+    "archivos h/VentanaInstrucciones.h"
+    "archivos cpp/VentanaInstrucciones.cpp"
+    "archivos h/Movimiento.h"
+    "archivos h/PantallaGameOver.h"
+    "archivos cpp/PantallaGameOver.cpp"
+    "archivos h/Sonido.h"
+    "archivos cpp/Sonido.cpp"
+    "archivos h/VentanaOpciones.h"
+    "archivos cpp/VentanaOpciones.cpp"
+    "archivos h/Enemigo.h"
+    "archivos cpp/Enemigo.cpp"
+    "archivos h/EnemigoBasico.h"
+    "archivos cpp/EnemigoBasico.cpp"
+    "archivos h/EnemigoPerseguidor.h"
+    "archivos cpp/EnemigoPerseguidor.cpp"
+    "archivos h/EnemigoEspectral.h"
+    "archivos cpp/EnemigoEspectral.cpp"
+    "archivos h/EnemigoElite.h"
+    "archivos cpp/EnemigoElite.cpp"
+    "archivos h/ProgresoNiveles.h"
+    "archivos cpp/ProgresoNiveles.cpp"
+    "archivos h/PantallaNiveles.h"
+    "archivos cpp/PantallaNiveles.cpp"
+    "archivos h/ColaEnemigos.h"
+    "archivos cpp/ColaEnemigos.cpp"
 )
+
+# Los .h estan en "archivos h": asi los #include "X.h" de los .cpp los encuentran
+target_include_directories(proyectoClase_prograIII PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/archivos h")
 
 target_link_libraries(proyectoClase_prograIII PRIVATE
     Qt6::Widgets
