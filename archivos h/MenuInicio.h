@@ -22,7 +22,9 @@ public:
 
 signals:
     void jugarHistoria();//se eligio "Modo historia"
-    void jugarLibre();//se eligio "Modo libre"
+    void jugarReto();//se eligio "Modo reto" (antes modo libre)
+    void abrirTienda();//se eligio "Tienda"
+    void abrirRecords();//se eligio "Records"
     void abrirOpciones();//se eligio "Opciones"
 
 protected:
@@ -33,7 +35,7 @@ protected:
     void closeEvent(QCloseEvent *event) override;
 
 private:
-    enum Opcion { Historia, Libre, Tienda, Records, Opciones, Salir, TOTAL_OPCIONES };
+    enum Opcion { Historia, Reto, Tienda, Records, Opciones, Salir, TOTAL_OPCIONES };
 
     void activar(int opcion);
     int opcionEn(const QPoint &punto) const;

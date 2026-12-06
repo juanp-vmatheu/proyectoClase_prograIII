@@ -11,16 +11,16 @@
 //Reglas:
 // - Modo historia: los niveles se abren uno tras otro. El 1 siempre esta
 //   abierto, el 2 se abre al ganar el 1 y el 3 al ganar el 2.
-// - Modo libre: los niveles 1, 2 y 3 se pueden elegir siempre (el enunciado
-//   pide "seleccionar niveles o avanzar progresivamente").
-// - En los dos modos el nivel oculto se abre al superar el nivel 3.
-//El progreso dura mientras el programa este abierto.
+// - El nivel oculto se abre al superar el nivel 3.
+// - [cambio] El modo reto no pasa por aqui (siempre esta abierto).
+//[cambio] main guarda los niveles ganados en perfil.txt y al abrir el
+//juego se los vuelve a pasar con registrarVictoria().
 class ProgresoNiveles
 {
 public:
     ProgresoNiveles();
 
-    bool desbloqueado(int nivel, bool modoLibre = false) const;
+    bool desbloqueado(int nivel) const;
     bool superado(int nivel) const;
     void registrarVictoria(int nivel);   //lo llama main cuando se gana un nivel
 

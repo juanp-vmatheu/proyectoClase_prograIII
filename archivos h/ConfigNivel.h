@@ -13,6 +13,8 @@ constexpr int TOTAL_NIVELES=3;
 constexpr int NIVEL_TUTORIAL = 0;
 //[cambio] (mapa de niveles) nivel extra que se abre al superar el nivel 3
 constexpr int NIVEL_OCULTO = 4;
+//[cambio] modo reto: un solo nivel grande y dificil (no esta en el mapa)
+constexpr int NIVEL_RETO = 5;
 struct ConfigNivel{
     int numero=0;
     string nombre;
@@ -29,6 +31,10 @@ struct ConfigNivel{
     int tiempoLimite = 0;
     int eliteAlAgotarTiempo = 0;
     bool enemigosSueltanBonus = false;
+
+    //[cambio] modo reto: cada "segundosOleada" llegan mas enemigos (0 = nunca)
+    int segundosOleada = 0;
+    int enemigosPorOleada = 0;
 
 
 };

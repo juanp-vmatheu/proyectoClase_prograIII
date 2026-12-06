@@ -306,8 +306,12 @@ void VistaJuego::cargar(const JuegoEngine *engine)
     m_teclaActual = Direccion::Ninguna;
     sincronizar(0.0);
 
-    setFixedSize(aPixel(m_columnas) + 2 * frameWidth(),
-                 aPixel(m_filas) + 2 * frameWidth());
+    //[cambio] la ventana mide como mucho FILAS_VISIBLES x COLUMNAS_VISIBLES
+    const int filasVista = (m_filas < FILAS_VISIBLES) ? m_filas : FILAS_VISIBLES;
+    const int columnasVista = (m_columnas < COLUMNAS_VISIBLES) ? m_columnas : COLUMNAS_VISIBLES;
+    setFixedSize(aPixel(columnasVista) + 2 * frameWidth(),
+                 aPixel(filasVista) + 2 * frameWidth());
+    moverCamara();
     setFocus();
 }
 
@@ -328,6 +332,7 @@ void VistaJuego::sincronizar(double dt)
     m_jugador->setVisible(m_engine->jugador().estaVivo());
 
     sincronizarEnemigos();   //[cambio]
+    moverCamara();           //[cambio]
 
 
     setPortalAbierto(m_engine->portalAbierto());
@@ -463,6 +468,15 @@ void VistaJuego::setPortalAbierto(bool abierto)
 }
 
 
+//[cambio] Centra la vista en el jugador. centerOn no se sale de la escena,
+//asi que en las orillas del mapa la camara se queda quieta.
+void VistaJuego::moverCamara()
+{
+    if (!m_jugador || (m_filas <= FILAS_VISIBLES && m_columnas <= COLUMNAS_VISIBLES))
+        return;
+    centerOn(m_jugador->pos() + QPointF(TAM_CELDA / 2.0, TAM_CELDA / 2.0));
+}
+
 Direccion VistaJuego::direccionDeTecla(int tecla)
 {
     switch (tecla) {
@@ -479,6 +493,12 @@ void VistaJuego::keyPressEvent(QKeyEvent *event)
     if (event->key() == Qt::Key_Space) {
         if (!event->isAutoRepeat())
             emit bombaSolicitada();
+        return;
+    }
+    //[cambio] E usa la manzana de la tienda
+    if (event->key() == Qt::Key_E) {
+        if (!event->isAutoRepeat())
+            emit manzanaSolicitada();
         return;
     }
     Direccion d = direccionDeTecla(event->key());

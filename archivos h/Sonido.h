@@ -5,7 +5,7 @@
 #include <QMediaPlayer>
 #include <QSoundEffect>
 
-enum class Musica { Ninguna, Menu, Nivel1, Nivel2, Nivel3 };
+enum class Musica { Ninguna, Menu, Nivel1, Nivel2, Nivel3, Reto };   //[cambio] Reto
 enum class Efecto { Bomba, Explosion, Golpe, Objeto, GameOver };
 
 //Explicacion: una sola musica a la vez (QMediaPlayer) y los efectos

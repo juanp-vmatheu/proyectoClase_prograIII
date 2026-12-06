@@ -60,6 +60,14 @@ add_executable(proyectoClase_prograIII
     "archivos cpp/PantallaNiveles.cpp"
     "archivos h/ColaEnemigos.h"
     "archivos cpp/ColaEnemigos.cpp"
+    "archivos h/PilaExplosiones.h"
+    "archivos cpp/PilaExplosiones.cpp"
+    "archivos h/Archivos.h"
+    "archivos cpp/Archivos.cpp"
+    "archivos h/Tienda.h"
+    "archivos cpp/Tienda.cpp"
+    "archivos h/PantallaRecords.h"
+    "archivos cpp/PantallaRecords.cpp"
 )
 
 # Los .h estan en "archivos h": asi los #include "X.h" de los .cpp los encuentran

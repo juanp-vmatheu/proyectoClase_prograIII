@@ -6,6 +6,7 @@
 #include "MapaTemporal.h"
 
 class QTimer;
+class PilaExplosiones;   //[cambio]
 
 
 struct NodoBomba {
@@ -49,6 +50,7 @@ signals:
 
 private:
     void explotar(NodoBomba *nodo);
+    void detonar(NodoBomba *nodo, PilaExplosiones &pendientes);   //[cambio]
     void apagarLlamas(NodoBomba *nodo);
     void agregarLlama(NodoBomba *nodo, int f, int c);
     NodoBomba *buscar(int f, int c) const;

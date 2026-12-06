@@ -5,6 +5,7 @@
 #include <QMainWindow>
 #include <QString>
 #include "JuegoEngine.h"
+#include "Archivos.h"   //[cambio] PerfilJugador
 
 class QGraphicsScene;
 class QPushButton;
@@ -21,8 +22,10 @@ class VentanaJuego : public QMainWindow
 public:
     static const int MS_POR_TICK = 16;   //~60 cuadros por segundo
 
-    //[cambio] nivelInicial: 1 = modo historia; otro = el que se eligio en el mapa
-    explicit VentanaJuego(Sonido *sonido, int nivelInicial = 1, QWidget *parent = nullptr);
+    //[cambio] nivelInicial: el que se eligio en el mapa o NIVEL_RETO.
+    //perfil: rupias y compras de la tienda (es de main)
+    VentanaJuego(Sonido *sonido, PerfilJugador *perfil, int nivelInicial = 1,
+                 QWidget *parent = nullptr);
     ~VentanaJuego() override;
 
     VentanaJuego(const VentanaJuego &) = delete;
@@ -32,6 +35,8 @@ public:
 
 signals:
     void nivelSuperado(int nivel);   //[cambio] avisa a main para el progreso del mapa
+    //[cambio] al cerrar la ventana: main revisa si entra a los records
+    void partidaTerminada(int puntaje, int nivel, int segundos);
 
 private slots:
     void tick();
@@ -40,12 +45,18 @@ private slots:
     void reintentar();
     void sonarCelda(int fila, int columna);
     void sonarJugador();
+    void usarManzana();   //[cambio]
 
 private:
     void mostrarNivel();
     void actualizarTitulo();
     void mostrarAviso(const QString &texto);
+    void guardarRupias();   //[cambio]
 
+protected:
+    void closeEvent(QCloseEvent *event) override;   //[cambio]
+
+private:
     JuegoEngine m_engine;
     VistaJuego *m_vista;
     QTimer *m_bucle;
@@ -57,6 +68,12 @@ private:
     int m_puntajeAntes = 0;
     QString m_aviso;
     QString m_titulo;
+
+    //[cambio] tienda y records
+    PerfilJugador *m_perfil;   //es de main
+    int m_monedasInicioNivel = 0;
+    int m_puntajeMaximo = 0;
+    bool m_avisoCierre = false;
 };
 
 #endif

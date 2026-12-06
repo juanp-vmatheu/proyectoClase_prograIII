@@ -11,7 +11,7 @@
 class QTimer;
 class ProgresoNiveles;
 
-//Explicacion: mapa para elegir nivel (modo historia y modo libre). Dibuja
+//Explicacion: mapa para elegir nivel del modo historia. Dibuja
 //la imagen assets/propios/mapa_niveles.png de fondo y encima un marcador por
 //nivel: 1 (montana), 2 (templo), 3 (torre en el agua) y el oculto (arboleda).
 //La franja gris de la imagen se tapa con el panel del titulo.
@@ -29,9 +29,8 @@ public:
     PantallaNiveles(const ProgresoNiveles *progreso, QWidget *parent = nullptr);
 
     //se llama cada vez que se abre (por si cambio el progreso).
-    //modoLibre = true deja elegir 1, 2 y 3 sin ganarlos antes.
-    void mostrar(bool modoLibre);
-    void mostrar() { mostrar(libre); }   //vuelve a abrir en el mismo modo
+    //[cambio] ya no hay modo libre: el modo reto no usa este mapa
+    void mostrar();
 
 signals:
     void nivelElegido(int nivel);
@@ -78,7 +77,6 @@ private:
     QPixmap hojaFuentes;    //corazon del cursor
 
     int seleccion = 0;
-    bool libre = false;     //modo libre o modo historia
     QString aviso;
     QTimer *animacion;
     int cuadro = 0;

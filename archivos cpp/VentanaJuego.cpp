@@ -7,6 +7,7 @@
 #include "Sonido.h"
 #include "VentanaInstrucciones.h"
 
+#include <QCloseEvent>
 #include <QIcon>
 #include <QPainter>
 #include <QPushButton>
@@ -14,18 +15,23 @@
 #include <QString>
 #include <QTimer>
 
-VentanaJuego::VentanaJuego(Sonido *sonido, int nivelInicial, QWidget *parent)
+VentanaJuego::VentanaJuego(Sonido *sonido, PerfilJugador *perfil, int nivelInicial, QWidget *parent)
     : QMainWindow(parent),
     m_engine(),
     m_vista(new VistaJuego(this)),
     m_bucle(new QTimer(this)),
     m_botonAyuda(new QPushButton(m_vista)),
     m_gameOver(new PantallaGameOver(m_vista)),
-    m_sonido(sonido)
+    m_sonido(sonido),
+    m_perfil(perfil)
 {
 
     connect(m_vista, &VistaJuego::intencionCambiada, &m_engine, &JuegoEngine::setIntencion);
     connect(m_vista, &VistaJuego::bombaSolicitada, &m_engine, &JuegoEngine::colocarBomba);
+    connect(m_vista, &VistaJuego::manzanaSolicitada, this, &VentanaJuego::usarManzana);   //[cambio]
+    connect(&m_engine, &JuegoEngine::oleadaLlego, this, [this](int numero) {
+        mostrarAviso(QString("¡Llega la oleada %1!").arg(numero));   //[cambio] modo reto
+    });
 
 
     connect(&m_engine, &JuegoEngine::celdaCambio, m_vista, &VistaJuego::actualizarCelda);
@@ -63,6 +69,8 @@ VentanaJuego::VentanaJuego(Sonido *sonido, int nivelInicial, QWidget *parent)
     setCentralWidget(m_vista);
 
 
+    //[cambio] las mejoras de la tienda se aplican al empezar (y al reintentar)
+    m_engine.setMejoras(m_perfil->nivelSaco, m_perfil->nivelVara, m_perfil->nivelBotas * 1.0);
     m_engine.iniciarEnNivel(nivelInicial);   //[cambio] antes: nuevaPartida() (nivel 1)
     mostrarNivel();
 
@@ -81,6 +89,7 @@ void VentanaJuego::mostrarNivel()
     m_vista->cargar(&m_engine);
     m_vidasAntes = m_engine.jugador().vidas();
     m_puntajeAntes = m_engine.puntaje();
+    m_monedasInicioNivel = m_engine.jugador().monedas();   //[cambio]
     m_sonido->tocarNivel(m_engine.nivel());
     m_botonAyuda->setGeometry(rectBotonAyuda(m_vista->width()));
     m_botonAyuda->raise();
@@ -104,8 +113,10 @@ void VentanaJuego::alCambiarEstado(EstadoPartida estado)
 {
     //[cambio] se avisa que nivel se gano (lo usa el mapa de niveles)
     if ((estado == EstadoPartida::NivelCompletado || estado == EstadoPartida::JuegoTerminado)
-        && !m_engine.esTutorial())
+        && !m_engine.esTutorial()) {
+        guardarRupias();   //[cambio] las rupias solo se guardan al ganar el nivel
         emit nivelSuperado(m_engine.nivel());
+    }
 
     switch (estado) {
     case EstadoPartida::NivelCompletado:
@@ -117,7 +128,10 @@ void VentanaJuego::alCambiarEstado(EstadoPartida estado)
         });
         break;
     case EstadoPartida::JuegoTerminado:
-        mostrarAviso(m_engine.esTutorial() ? "¡Tutorial completado!" : "¡Ganaste el juego!");
+        if (m_engine.nivel() == NIVEL_RETO)
+            mostrarAviso("¡Superaste el reto! Cierra para guardar tu record");
+        else
+            mostrarAviso(m_engine.esTutorial() ? "¡Tutorial completado!" : "¡Ganaste el juego!");
         break;
     case EstadoPartida::GameOver:
         m_sonido->tocarMusica(Musica::Ninguna);
@@ -183,13 +197,21 @@ void VentanaJuego::mostrarAviso(const QString &texto)
 void VentanaJuego::actualizarTitulo()
 {
     const Jugador &j = m_engine.jugador();
-    //[cambio] el nivel 4 se muestra como "Nivel oculto"
-    QString nombreNivel = (m_engine.nivel() == NIVEL_OCULTO) ? QString("Nivel oculto")
-                                                              : QString("Nivel %1").arg(m_engine.nivel());
+    //[cambio] el nivel 4 se muestra como "Nivel oculto" y el 5 como "Modo reto"
+    QString nombreNivel = QString("Nivel %1").arg(m_engine.nivel());
+    if (m_engine.nivel() == NIVEL_OCULTO)
+        nombreNivel = "Nivel oculto";
+    else if (m_engine.nivel() == NIVEL_RETO)
+        nombreNivel = QString("Modo reto (oleada %1)").arg(m_engine.oleada());
     QString titulo = QString("Bomberman  |  %1  |  Vidas: %2  |  Puntaje: %3")
                          .arg(nombreNivel).arg(j.vidas()).arg(m_engine.puntaje());
     if (m_engine.tiempoRestante() > 0)
         titulo += QString("  |  Tiempo: %1").arg(m_engine.tiempoRestante());
+    titulo += QString("  |  Rupias: %1").arg(j.monedas() - m_monedasInicioNivel);   //[cambio]
+    if (m_perfil->manzanas > 0)
+        titulo += "  |  Manzana (E)";
+    if (m_engine.puntaje() > m_puntajeMaximo)
+        m_puntajeMaximo = m_engine.puntaje();   //[cambio] para los records
     if (!m_aviso.isEmpty())
         titulo += "  |  " + m_aviso;
 
@@ -216,4 +238,47 @@ void VentanaJuego::abrirAyuda()
 QGraphicsScene *VentanaJuego::escena() const
 {
     return m_vista->scene();
+}
+
+//[cambio] Manzana de la tienda: cura un corazon y se gasta
+void VentanaJuego::usarManzana()
+{
+    if (m_perfil->manzanas <= 0) {
+        mostrarAviso("No tienes manzanas, compralas en la tienda");
+        return;
+    }
+    if (!m_engine.curarJugador()) {
+        mostrarAviso("Ya tienes todos tus corazones");
+        return;
+    }
+    m_perfil->manzanas--;
+    guardarPerfil(*m_perfil);
+    m_vidasAntes = m_engine.jugador().vidas();
+    m_sonido->tocarEfecto(Efecto::Objeto);
+    mostrarAviso("¡Te comiste la manzana!");
+}
+
+//[cambio] Pasa a la bolsa las rupias que se recogieron en este nivel
+void VentanaJuego::guardarRupias()
+{
+    int ganadas = m_engine.jugador().monedas() - m_monedasInicioNivel;
+    if (ganadas <= 0)
+        return;
+    m_perfil->rupias += ganadas;
+    m_monedasInicioNivel = m_engine.jugador().monedas();
+    guardarPerfil(*m_perfil);
+}
+
+//[cambio] Al cerrar (con la X o desde game over) se avisa una sola vez
+//el mejor puntaje de esta partida para los records
+void VentanaJuego::closeEvent(QCloseEvent *event)
+{
+    m_bucle->stop();
+    if (!m_avisoCierre && !m_engine.esTutorial()) {
+        m_avisoCierre = true;
+        if (m_engine.puntaje() > m_puntajeMaximo)
+            m_puntajeMaximo = m_engine.puntaje();
+        emit partidaTerminada(m_puntajeMaximo, m_engine.nivel(), m_engine.tiempoJugado());
+    }
+    event->accept();
 }

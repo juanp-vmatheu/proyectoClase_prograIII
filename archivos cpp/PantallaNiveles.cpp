@@ -42,11 +42,10 @@ PantallaNiveles::PantallaNiveles(const ProgresoNiveles *progresoJuego, QWidget *
     animacion->start(350);
 }
 
-void PantallaNiveles::mostrar(bool modoLibre)
+void PantallaNiveles::mostrar()
 {
-    libre = modoLibre;
     aviso.clear();
-    setWindowTitle(libre ? "Bomberman - Modo libre" : "Bomberman - Modo historia");
+    setWindowTitle("Bomberman - Modo historia");
     show();
     raise();
     activateWindow();
@@ -70,10 +69,10 @@ int PantallaNiveles::radio(int marcador)
     return (marcador == TOTAL_MARCADORES - 1) ? RADIO_OCULTO : RADIO;
 }
 
-//La decision es de ProgresoNiveles; aqui solo se le pasa el modo
+//La decision es de ProgresoNiveles
 bool PantallaNiveles::abierto(int nivel) const
 {
-    return progreso->desbloqueado(nivel, libre);
+    return progreso->desbloqueado(nivel);
 }
 
 int PantallaNiveles::marcadorEn(const QPoint &punto) const
@@ -176,7 +175,7 @@ void PantallaNiveles::dibujarPanel(QPainter &p)
     p.drawPath(forma);
 
     const int centroX = (ARBOLEDA_ANCHO + PANEL_DERECHA) / 2;
-    fuenteOro.dibujarCentrado(p, centroX, 8, libre ? "MODO LIBRE" : "MODO HISTORIA", 2);
+    fuenteOro.dibujarCentrado(p, centroX, 8, "MODO HISTORIA", 2);
 
     //nivel elegido (o como desbloquearlo)
     const int nivel = nivelDe(seleccion);

@@ -55,6 +55,10 @@ public:
     void setIntencion(Direccion d);
     void colocarBomba();
 
+    //[cambio] tienda: mejoras compradas que se suman al empezar cada partida
+    void setMejoras(int bombasExtra, int alcanceExtra, double velocidadExtra);
+    bool curarJugador();   //manzana: +1 vida (false si ya tiene todas)
+
 
     const MapaBomberman &mapa() const { return m_mapa; }
     const Jugador &jugador() const { return m_jugador; }
@@ -71,12 +75,15 @@ public:
     const ResumenPartida &resumen() const { return m_resumen; }
     const ColaEnemigos &enemigos() const { return listaEnemigos; }
     int enemigosVivos() const;
+    int tiempoJugado() const { return static_cast<int>(m_tiempoJugado); }   //[cambio] para los records
+    int oleada() const { return m_oleada; }   //[cambio] modo reto
 
 signals:
     void celdaCambio(int fila, int columna);
     void jugadorCambio();
     void estadoCambio(EstadoPartida estado);
     void portalCerrado();
+    void oleadaLlego(int numero);   //[cambio] modo reto
 
 private:
     bool cargarNivel(int numero);
@@ -100,6 +107,10 @@ private:
     void moverEnemigos(double dt);
     void sumarEnemigosEliminados(int puntos, int eliminados);
     void soltarBonus(int fila, int columna);
+    //[cambio] modo reto y tienda
+    void actualizarOleadas(double dt);
+    void soltarOleada(int cantidad);
+    void reiniciarJugador();
 
     MapaBomberman m_mapa;
     Jugador m_jugador;
@@ -118,6 +129,13 @@ private:
     double m_tiempoRestante;
     bool m_tiempoAgotado;
     double m_tiempoJugado;
+
+    //[cambio] mejoras de la tienda y oleadas del modo reto
+    int m_bombasExtra;
+    int m_alcanceExtra;
+    double m_velocidadExtra;
+    double m_tiempoOleada;
+    int m_oleada;
 };
 
 #endif // JUEGOENGINE_H
