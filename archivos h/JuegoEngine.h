@@ -2,6 +2,7 @@
 #define JUEGOENGINE_H
 
 #include <QObject>
+#include <QRecursiveMutex>
 #include "Tipos.h"
 #include "Movimiento.h"
 #include "MapaTemporal.h"
@@ -9,6 +10,8 @@
 #include "Jugador.h"
 #include "ColaEnemigos.h"
 class ColaBombas;
+class IAEnemigos;
+class QThread;
 
 enum class EstadoPartida {
     SinIniciar,
@@ -75,8 +78,12 @@ public:
     int tiempoRestante() const;           //segundos enteros, para el panel
     double tiempoJugado() const { return m_tiempoJugado; }
     const ResumenPartida &resumen() const { return m_resumen; }
-    const ColaEnemigos &enemigos() const { return listaEnemigos; }
+    int cantidadEnemigos() const { return m_cantFoto; }
+    const FotoEnemigo &enemigo(int i) const { return m_foto[i]; }
     int enemigosVivos() const;
+
+    bool moverEnemigosEnHilo(double dt);
+    void setPausa(bool pausa);
     int oleada() const { return m_oleada; }   //[cambio] modo reto
 
 signals:
@@ -84,10 +91,15 @@ signals:
     void jugadorCambio();
     void estadoCambio(EstadoPartida estado);
     void portalCerrado();
+    void enemigosCambiaron();
     void oleadaLlego(int numero);   //[cambio] modo reto
+
+private slots:
+    void alMoverseEnemigos();
 
 private:
     bool cargarNivel(int numero);
+    void actualizarFoto();
     void completarNivel();
     void herirJugador();
     void alHaberLlama(int fila, int columna);
@@ -105,7 +117,6 @@ private:
     void crearEnemigos(const ConfigNivel &cfg);
     void soltarElite(int cantidad);
     Posicion celdaParaEnemigo() const;
-    void moverEnemigos(double dt);
     void sumarEnemigosEliminados(int puntos, int eliminados);
     void soltarBonus(int fila, int columna);
     //[cambio] modo reto y tienda
@@ -137,6 +148,14 @@ private:
     double m_velocidadExtra;
     double m_tiempoOleada;
     int m_oleada;
+
+    mutable QRecursiveMutex m_candado;
+    QThread *m_hiloEnemigos;
+    IAEnemigos *m_ia;
+    bool m_pausado;
+    FotoEnemigo *m_foto;
+    int m_cantFoto;
+    int m_capFoto;
 };
 
 #endif // JUEGOENGINE_H

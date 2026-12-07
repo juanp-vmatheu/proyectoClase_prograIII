@@ -1,10 +1,11 @@
 #include "ColaBombas.h"
 
+#include <QMutexLocker>
 #include <QTimer>
 #include "PilaExplosiones.h"   //[cambio]
 
-ColaBombas::ColaBombas(MapaBomberman *mapa, QObject *parent)
-    : QObject(parent), m_mapa(mapa)
+ColaBombas::ColaBombas(MapaBomberman *mapa, QRecursiveMutex *candadoMapa, QObject *parent)
+    : QObject(parent), m_mapa(mapa), m_candado(candadoMapa)
 {
 }
 
@@ -17,6 +18,7 @@ ColaBombas::~ColaBombas()
 //Se agrega al inicio de la lista enlazada.
 bool ColaBombas::colocar(int f, int c, int alcance)
 {
+    QMutexLocker candado(m_candado);
     if (m_mapa == nullptr || !m_mapa->ponerBomba(f, c)) {
         return false;
     }
@@ -89,6 +91,7 @@ void ColaBombas::agregarLlama(NodoBomba *nodo, int f, int c)
 //llamadas del programa y cada bomba explota una sola vez.
 void ColaBombas::explotar(NodoBomba *nodo)
 {
+    QMutexLocker candado(m_candado);
     if (nodo == nullptr || nodo->exploto) {
         return;
     }
@@ -155,6 +158,7 @@ void ColaBombas::detonar(NodoBomba *nodo, PilaExplosiones &pendientes)
 
 void ColaBombas::apagarLlamas(NodoBomba *nodo)
 {
+    QMutexLocker candado(m_candado);
     for (int i = 0; i < nodo->cantLlamas; ++i) {
         int f = nodo->celdasLlama[i].filas;
         int c = nodo->celdasLlama[i].columnas;
@@ -202,6 +206,7 @@ void ColaBombas::borrarNodo(NodoBomba *nodo)
 
 void ColaBombas::limpiar()
 {
+    QMutexLocker candado(m_candado);
     while (m_cabeza != nullptr) {
         NodoBomba *aux = m_cabeza;
         m_cabeza = m_cabeza->siguiente;

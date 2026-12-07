@@ -412,13 +412,13 @@ void VistaJuego::asegurarItemsEnemigo(int cantidad)
 //La vista no decide nada de los enemigos, solo los dibuja.
 void VistaJuego::sincronizarEnemigos()
 {
-    const ColaEnemigos &lista = m_engine->enemigos();
-    asegurarItemsEnemigo(lista.cantidad());
+    const int total = m_engine->cantidadEnemigos();
+    asegurarItemsEnemigo(total);
 
     int i = 0;
-    for (const NodoEnemigo *aux = lista.primero(); aux != nullptr; aux = aux->siguiente) {
-        const Enemigo *e = aux->dato;
-        const Movimiento &m = e->movimiento();
+    for (; i < total; ++i) {
+        const FotoEnemigo &e = m_engine->enemigo(i);
+        const Movimiento &m = e.mov;
         QGraphicsPixmapItem *item = itemsEnemigo[i];
 
         //[cambio] el dibujo depende de hacia donde mira; mientras camina
@@ -426,15 +426,14 @@ void VistaJuego::sincronizarEnemigos()
         int cuadro = (m.paso != Direccion::Ninguna && m.progreso >= 0.5) ? 1 : 0;
         //los elite (salen al acabarse el tiempo) se dibujan como el enemigo 3,
         //asi el nivel 3 solo muestra al enemigo 3
-        int sprite = e->esInvulnerable() ? TOTAL_ENEMIGOS : static_cast<int>(e->tipo());
+        int sprite = e.invulnerable ? TOTAL_ENEMIGOS : static_cast<int>(e.tipo);
         item->setPixmap(spriteEnemigo(sprite, m.orientacion, cuadro));
         item->setPos(aPixelExacto(columnaExacta(m)), aPixelExacto(filaExacta(m)));
         //el espectral se ve medio transparente cuando cruza un bloque
-        Posicion p = e->celda();
+        Posicion p = celdaOcupada(m);
         bool dentroDeBloque = m_engine->mapa().celda(p.filas, p.columnas).tipo != TipoCelda::Vacio;
         item->setOpacity(dentroDeBloque ? 0.55 : 1.0);
         item->setVisible(true);
-        ++i;
     }
     for (; i < capacidadEnemigos; ++i)
         itemsEnemigo[i]->setVisible(false);

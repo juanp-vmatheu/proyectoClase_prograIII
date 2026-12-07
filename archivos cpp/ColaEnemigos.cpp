@@ -130,3 +130,15 @@ const NodoEnemigo *ColaEnemigos::primero() const
 {
     return cabeza;
 }
+
+int ColaEnemigos::copiarFoto(FotoEnemigo *destino, int capacidad) const
+{
+    int i = 0;
+    for (NodoEnemigo *aux = cabeza; aux != nullptr && i < capacidad; aux = aux->siguiente) {
+        destino[i].mov = aux->dato->movimiento();
+        destino[i].tipo = aux->dato->tipo();
+        destino[i].invulnerable = aux->dato->esInvulnerable();
+        ++i;
+    }
+    return i;
+}

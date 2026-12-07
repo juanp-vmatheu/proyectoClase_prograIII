@@ -5,6 +5,12 @@
 #include "Enemigo.h"
 
 
+struct FotoEnemigo {
+    Movimiento mov;
+    TipoEnemigo tipo = TipoEnemigo::Basico;
+    bool invulnerable = false;
+};
+
 struct NodoEnemigo {
     Enemigo *dato = nullptr;
     NodoEnemigo *siguiente = nullptr;
@@ -36,6 +42,7 @@ public:
 
     //Para que la vista recorra la lista sin poder cambiarla
     const NodoEnemigo *primero() const;
+    int copiarFoto(FotoEnemigo *destino, int capacidad) const;
 
 private:
     NodoEnemigo *cabeza;

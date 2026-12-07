@@ -5,7 +5,10 @@
 #include "EnemigoPerseguidor.h"
 #include "EnemigoEspectral.h"
 #include "EnemigoElite.h"
+#include <QMutexLocker>
 #include <QRandomGenerator>
+#include <QThread>
+#include "IAEnemigos.h"
 #include <cstdlib>
 
 namespace {
@@ -35,15 +38,37 @@ JuegoEngine::JuegoEngine(QObject *parent)
     m_alcanceExtra(0),
     m_velocidadExtra(0.0),
     m_tiempoOleada(0.0),
-    m_oleada(0)
+    m_oleada(0),
+    m_hiloEnemigos(new QThread(this)),
+    m_ia(new IAEnemigos(this)),
+    m_pausado(false),
+    m_foto(nullptr),
+    m_cantFoto(0),
+    m_capFoto(0)
 {
+    m_ia->moveToThread(m_hiloEnemigos);
+    connect(m_hiloEnemigos, &QThread::started, m_ia, &IAEnemigos::iniciar);
+    connect(m_ia, &IAEnemigos::enemigosMovidos, this, &JuegoEngine::alMoverseEnemigos);
+    m_hiloEnemigos->start();
 }
 
 
 JuegoEngine::~JuegoEngine()
 {
+    QMetaObject::invokeMethod(m_ia, &IAEnemigos::detener, Qt::BlockingQueuedConnection);
+    m_hiloEnemigos->quit();
+    m_hiloEnemigos->wait();
+    delete m_ia;
+    m_ia = nullptr;
+
+    QMutexLocker candado(&m_candado);
     delete m_bombas;
     m_bombas = nullptr;
+    listaEnemigos.limpiar();
+    delete[] m_foto;
+    m_foto = nullptr;
+    m_cantFoto = 0;
+    m_capFoto = 0;
 }
 
 
@@ -95,6 +120,7 @@ bool JuegoEngine::reintentarNivel()
 
 bool JuegoEngine::cargarNivel(int numero)
 {
+    QMutexLocker candado(&m_candado);
     ConfigNivel cfg = obtenerConfigNivel(numero);
 
 
@@ -107,7 +133,7 @@ bool JuegoEngine::cargarNivel(int numero)
         return false;
 
     //3) Crear lo del nivel nuevo. Lo que hacen las bombas lo coordina engine.
-    m_bombas = new ColaBombas(&m_mapa);
+    m_bombas = new ColaBombas(&m_mapa, &m_candado);
     connect(m_bombas, &ColaBombas::celdaCambio, this, &JuegoEngine::celdaCambio);  //se reenvia a la vista
     connect(m_bombas, &ColaBombas::llamaEn, this, &JuegoEngine::alHaberLlama);
 
@@ -126,6 +152,8 @@ bool JuegoEngine::cargarNivel(int numero)
     m_intencion = Direccion::Ninguna;
 
     crearEnemigos(cfg);   //[cambio] despues de generar el mapa (necesita celdas libres)
+    m_pausado = false;
+    actualizarFoto();
 
     m_estado = EstadoPartida::Jugando;
     emit jugadorCambio();
@@ -135,6 +163,7 @@ bool JuegoEngine::cargarNivel(int numero)
 
 void JuegoEngine::actualizar(double dt)
 {
+    QMutexLocker candado(&m_candado);
     if (m_estado != EstadoPartida::Jugando || !(dt > 0.0))
         return;
     if (dt > DT_MAXIMO)
@@ -145,8 +174,6 @@ void JuegoEngine::actualizar(double dt)
     actualizarTiempo(dt);
     actualizarOleadas(dt);   //[cambio] solo hace algo en el modo reto
     moverJugador(dt);
-    if (m_estado == EstadoPartida::Jugando)
-        moverEnemigos(dt);   //[cambio]
 
 
     if (m_estado == EstadoPartida::Jugando) {
@@ -180,6 +207,7 @@ void JuegoEngine::setIntencion(Direccion d)
 
 void JuegoEngine::colocarBomba()
 {
+    QMutexLocker candado(&m_candado);
     if (m_estado != EstadoPartida::Jugando || m_bombas == nullptr)
         return;
     if (!m_jugador.puedeColocarBomba(m_bombas->bombasActivas()))
@@ -197,6 +225,7 @@ void JuegoEngine::colocarBomba()
 
 void JuegoEngine::alHaberLlama(int fila, int columna)
 {
+    QMutexLocker candado(&m_candado);
     if (m_estado != EstadoPartida::Jugando)
         return;
     if (mismaCelda(celdaJugador(), Posicion{ fila, columna }))
@@ -208,6 +237,8 @@ void JuegoEngine::alHaberLlama(int fila, int columna)
     sumarEnemigosEliminados(puntos, eliminados);
     if (eliminados > 0 && m_config.enemigosSueltanBonus)
         soltarBonus(fila, columna);   //nivel 2: dejan una bonificacion
+    if (eliminados > 0)
+        actualizarFoto();
 
 }
 
@@ -363,6 +394,7 @@ int JuegoEngine::tiempoRestante() const
 
 int JuegoEngine::enemigosVivos() const
 {
+    QMutexLocker candado(&m_candado);
     return listaEnemigos.vulnerables();   //[cambio] antes devolvia 0 (los elite no cuentan)
 }
 
@@ -425,16 +457,7 @@ void JuegoEngine::soltarElite(int cantidad)
         if (p.filas < 0) return;
         listaEnemigos.agregar(new EnemigoElite(p, rapidez));
     }
-}
-
-void JuegoEngine::moverEnemigos(double dt)
-{
-    listaEnemigos.actualizarTodos(dt, m_mapa, celdaJugador());
-
-    //si un enemigo camino hacia una llama, muere
-    int eliminados = 0;
-    int puntos = listaEnemigos.eliminarEnLlamas(m_mapa, eliminados);
-    sumarEnemigosEliminados(puntos, eliminados);
+    actualizarFoto();
 }
 
 //Deja un power-up o moneda al azar donde murio el enemigo
@@ -533,4 +556,49 @@ void JuegoEngine::soltarOleada(int cantidad)
             e = new EnemigoEspectral(p, rapidez);
         listaEnemigos.agregar(e);
     }
+    actualizarFoto();
+}
+
+bool JuegoEngine::moverEnemigosEnHilo(double dt)
+{
+    QMutexLocker candado(&m_candado);
+    if (m_estado != EstadoPartida::Jugando || m_pausado || listaEnemigos.cantidad() == 0)
+        return false;
+    if (dt > DT_MAXIMO)
+        dt = DT_MAXIMO;
+    listaEnemigos.actualizarTodos(dt, m_mapa, celdaJugador());
+    return true;
+}
+
+void JuegoEngine::alMoverseEnemigos()
+{
+    QMutexLocker candado(&m_candado);
+    if (m_estado != EstadoPartida::Jugando)
+        return;
+    int eliminados = 0;
+    int puntos = listaEnemigos.eliminarEnLlamas(m_mapa, eliminados);
+    sumarEnemigosEliminados(puntos, eliminados);
+    actualizarFoto();
+    if (listaEnemigos.hayEnemigoEn(celdaJugador()))
+        herirJugador();
+}
+
+void JuegoEngine::actualizarFoto()
+{
+    const int total = listaEnemigos.cantidad();
+    if (total > m_capFoto) {
+        int nuevaCapacidad = total + 8;
+        FotoEnemigo *nueva = new FotoEnemigo[nuevaCapacidad];
+        delete[] m_foto;
+        m_foto = nueva;
+        m_capFoto = nuevaCapacidad;
+    }
+    m_cantFoto = listaEnemigos.copiarFoto(m_foto, m_capFoto);
+    emit enemigosCambiaron();
+}
+
+void JuegoEngine::setPausa(bool pausa)
+{
+    QMutexLocker candado(&m_candado);
+    m_pausado = pausa;
 }

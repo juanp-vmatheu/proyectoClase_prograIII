@@ -2,6 +2,7 @@
 #define COLABOMBAS_H
 
 #include <QObject>
+#include <QRecursiveMutex>
 #include "Tipos.h"
 #include "MapaTemporal.h"
 
@@ -33,7 +34,7 @@ public:
     static const int MS_MECHA = 3000;
     static const int MS_LLAMA = 500;
 
-    explicit ColaBombas(MapaBomberman *mapa, QObject *parent = nullptr);
+    ColaBombas(MapaBomberman *mapa, QRecursiveMutex *candadoMapa, QObject *parent = nullptr);
     ~ColaBombas() override;
 
     ColaBombas(const ColaBombas &) = delete;
@@ -58,6 +59,7 @@ private:
     void borrarNodo(NodoBomba *nodo);
 
     MapaBomberman *m_mapa;
+    QRecursiveMutex *m_candado;
     NodoBomba *m_cabeza = nullptr;
 };
 

@@ -250,9 +250,11 @@ void VentanaJuego::abrirAyuda()
     if (m_gameOver->isVisible())
         return;
     m_bucle->stop();
+    m_engine.setPausa(true);
     m_engine.setIntencion(Direccion::Ninguna);
     VentanaInstrucciones ayuda(this);
     ayuda.exec();
+    m_engine.setPausa(false);
     m_reloj.restart();
     m_bucle->start(MS_POR_TICK);
     m_vista->setFocus();
