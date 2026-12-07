@@ -1,3 +1,7 @@
+//FuentePixel: escribe texto con la hoja de letras pixel del juego.
+//Funciones: dibujar y dibujarCentrado en una escala, ancho del texto.
+//Estructura: una hoja de letras teñida del color pedido.
+//Relacion: la usan todas las pantallas dibujadas a mano (menu, tienda, records, sesion, panel).
 #ifndef FUENTEPIXEL_H
 #define FUENTEPIXEL_H
 
@@ -8,10 +12,6 @@
 
 class QPainter;
 
-//Explicacion: dibuja texto usando las letras de la hoja de fuentes
-//(cada letra mide 8x16 en la hoja). El ancho de cada letra se calcula
-//buscando la ultima columna con pixeles, asi la "i" ocupa menos que la "m".
-//Las tildes y la ñ se cambian por la letra sin tilde porque la hoja no las trae.
 class FuentePixel
 {
 public:
@@ -31,7 +31,7 @@ private:
     static QString limpiar(const QString &texto);
 
     QPixmap m_hoja;
-    QRect m_letra[128];//rectangulo de cada caracter ASCII en la hoja
+    QRect m_letra[128];
 };
 
-#endif // FUENTEPIXEL_H
+#endif

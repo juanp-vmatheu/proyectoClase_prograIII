@@ -1,3 +1,7 @@
+//VentanaInstrucciones: ventana de ayuda "Como jugar" con varias paginas.
+//Funciones: dibuja cada pagina con sprites y texto y cambia de pagina con flechas o clic.
+//Estructura: QDialog pintado a mano.
+//Relacion: la abren MenuInicio, PantallaNiveles y VentanaJuego (boton ? o F1).
 #ifndef VENTANAINSTRUCCIONES_H
 #define VENTANAINSTRUCCIONES_H
 
@@ -5,9 +9,6 @@
 #include <QPixmap>
 #include "FuentePixel.h"
 
-//Explicacion: ventana de ayuda que explica como se juega. Se abre con el
-//boton "?" o con F1 desde cualquier ventana. Tiene 3 paginas que se cambian
-//con las flechas. Cada renglon tiene un icono (de las hojas de sprites) y su texto.
 class VentanaInstrucciones : public QDialog
 {
     Q_OBJECT
@@ -25,7 +26,6 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
 
 private:
-    //un renglon: de que hoja sale el icono, que pedazo, y el texto
     struct Renglon {
         const QPixmap *hoja;
         QRect icono;
@@ -50,4 +50,4 @@ private:
     int m_pagina = 0;
 };
 
-#endif // VENTANAINSTRUCCIONES_H
+#endif

@@ -1,3 +1,4 @@
+//Implementacion de EnemigoElite: persecucion continua e invulnerabilidad.
 #include "EnemigoElite.h"
 
 namespace {
@@ -5,13 +6,13 @@ constexpr double ACELERACION_ELITE = 1.8;
 }
 
 EnemigoElite::EnemigoElite(Posicion inicio, double rapidez)
-    : EnemigoPerseguidor(inicio, rapidez)   //llama al constructor del padre
+    : EnemigoPerseguidor(inicio, rapidez)
 {
 }
 
 int EnemigoElite::puntos() const
 {
-    return 0;   //no se puede matar, no da puntos
+    return 0;
 }
 
 bool EnemigoElite::esInvulnerable() const
@@ -37,7 +38,7 @@ Direccion EnemigoElite::decidirDireccion(const MapaBomberman &mapa, Posicion jug
     for (int i = 0; i < 4; ++i) {
         Posicion p = vecina(mov.celda, todas[i]);
         if (!puedePisar(mapa, p) || todas[i] == opuesta(mov.orientacion))
-            continue;   //no se devuelve, para no quedarse temblando en un rincon
+            continue;
         int df = p.filas - jugador.filas;
         int dc = p.columnas - jugador.columnas;
         int distancia = (df < 0 ? -df : df) + (dc < 0 ? -dc : dc);
@@ -47,6 +48,6 @@ Direccion EnemigoElite::decidirDireccion(const MapaBomberman &mapa, Posicion jug
         }
     }
     if (mejor == Direccion::Ninguna)
-        return direccionAleatoriaValida(mapa);   //callejon sin salida
+        return direccionAleatoriaValida(mapa);
     return mejor;
 }

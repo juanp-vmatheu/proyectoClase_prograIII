@@ -1,4 +1,4 @@
-//Juan Pablo Valle Matheu - 22611187 - Programacion III - 06/12/2026
+//Implementacion de Archivos: lectura y escritura con fstream de usuarios, perfiles, records y partidas.
 #include "Archivos.h"
 
 #include <filesystem>
@@ -9,10 +9,6 @@
 #include <QStandardPaths>
 #include <QString>
 
-//Ruta completa de un archivo dentro de la carpeta de datos del juego.
-//Se usa la carpeta de datos del usuario y no la del .exe porque si el
-//juego se instala en "Archivos de programa" ahi no se puede escribir.
-//filesystem::path con el texto "ancho" deja usar rutas con tildes en Windows.
 static filesystem::path rutaDe(const string &nombre)
 {
     QString carpeta = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
@@ -26,16 +22,12 @@ static string nombreArchivoRecords(ModoJuego modo)
     return (modo == ModoJuego::Reto) ? "records_reto.txt" : "records_historia.txt";
 }
 
-//======================= Records =======================
-
-//Formato: una linea por record -> puntaje segundos nivel nombre
-//El nombre va al final porque puede tener espacios (se lee con getline).
 bool cargarRecords(ModoJuego modo, TablaRecords &tabla)
 {
     tabla.cantidad = 0;
     ifstream archivo(rutaDe(nombreArchivoRecords(modo)));
     if (!archivo.is_open()) {
-        return false;   //la primera vez no existe: tabla vacia
+        return false;
     }
     Record r;
     while (tabla.cantidad < TOTAL_RECORDS && archivo >> r.puntaje >> r.segundos >> r.nivel) {
@@ -46,7 +38,7 @@ bool cargarRecords(ModoJuego modo, TablaRecords &tabla)
         if (r.nombre.empty()) {
             r.nombre = "Link";
         }
-        agregarRecord(tabla, r);   //asi queda ordenada aunque alguien edite el archivo
+        agregarRecord(tabla, r);
     }
     archivo.close();
     return true;
@@ -67,8 +59,6 @@ bool guardarRecords(ModoJuego modo, const TablaRecords &tabla)
     return true;
 }
 
-//Donde quedaria un puntaje nuevo (0 = primer lugar). -1 si no entra.
-//Con el mismo puntaje gana el que llego primero.
 int posicionEnRecords(const TablaRecords &tabla, int puntaje)
 {
     if (puntaje <= 0) {
@@ -82,8 +72,6 @@ int posicionEnRecords(const TablaRecords &tabla, int puntaje)
     return (tabla.cantidad < TOTAL_RECORDS) ? tabla.cantidad : -1;
 }
 
-//Insercion ordenada: se corren hacia abajo los que tienen menos puntos
-//y el ultimo se pierde si la tabla ya estaba llena.
 int agregarRecord(TablaRecords &tabla, const Record &nuevo)
 {
     int pos = posicionEnRecords(tabla, nuevo.puntaje);
@@ -101,10 +89,6 @@ int agregarRecord(TablaRecords &tabla, const Record &nuevo)
     return pos;
 }
 
-//======================= Perfil =======================
-
-//Formato: una etiqueta y su valor por linea, por ejemplo "rupias 120".
-//Las etiquetas solo sirven para que el archivo se entienda al abrirlo.
 static string archivoPerfil(const string &usuario)
 {
     return "perfil_" + QString::fromStdString(usuario).toLower().toStdString() + ".txt";
@@ -135,7 +119,6 @@ bool cargarPerfil(const string &usuario, PerfilJugador &perfil)
     archivo >> etiqueta >> perfil.partidasJugadas;
     archivo.close();
 
-    //si el archivo venia roto o editado, se dejan valores validos
     if (perfil.rupias < 0) perfil.rupias = 0;
     if (perfil.mejorHistoria < 0) perfil.mejorHistoria = 0;
     if (perfil.mejorReto < 0) perfil.mejorReto = 0;

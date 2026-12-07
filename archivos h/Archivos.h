@@ -1,4 +1,9 @@
-//Juan Pablo Valle Matheu - 22611187 - Programacion III - 06/12/2026
+//Archivos: persistencia con fstream en la carpeta de datos del usuario.
+//Funciones: registrar e iniciar sesion (clave con SHA-256), cargar/guardar el perfil de cada jugador,
+//records top 5 de historia y reto, guardar/cargar/borrar partidas y las reglas de compra de la tienda.
+//Estructura: funciones libres y structs Record, TablaRecords, PerfilJugador y PartidaGuardada
+//(arreglos dinamicos con reservar()/liberar()).
+//Relacion: la usan Aplicacion, VentanaJuego, Tienda, PantallaRecords, PantallaSesion y PantallaNiveles.
 #ifndef ARCHIVOS_H
 #define ARCHIVOS_H
 
@@ -7,18 +12,11 @@
 
 using namespace std;
 
-//Explicacion: todo lo que se guarda en archivos de texto (fstream).
-//Los archivos quedan en la carpeta de datos del usuario
-//(en Windows: C:\Users\<usuario>\AppData\Roaming\proyectoClase_prograIII):
-// - records_historia.txt y records_reto.txt: los 5 mejores puntajes
-// - perfil.txt: rupias, compras de la tienda y niveles ganados
-
 enum class ModoJuego { Historia, Reto };
 
 static const int TOTAL_RECORDS = 5;
 static const int LARGO_NOMBRE = 10;
 
-//Niveles maximos de cada mejora de la tienda
 static const int MAXIMO_SACO = 3;
 static const int MAXIMO_VARA = 3;
 static const int MAXIMO_BOTAS = 2;
@@ -27,11 +25,10 @@ static const int MAXIMO_MANZANAS = 1;
 struct Record {
     string nombre;
     int puntaje = 0;
-    int segundos = 0;   //tiempo jugado
-    int nivel = 0;      //nivel al que llego
+    int segundos = 0;
+    int nivel = 0;
 };
 
-//Los records van ordenados de mayor a menor puntaje
 struct TablaRecords {
     Record lista[TOTAL_RECORDS];
     int cantidad = 0;
@@ -40,11 +37,11 @@ struct TablaRecords {
 struct PerfilJugador {
     string usuario;
     int rupias = 0;
-    int nivelSaco = 0;    //bombas extra
-    int nivelVara = 0;    //alcance extra
-    int nivelBotas = 0;   //velocidad extra
-    int manzanas = 0;     //0 o 1
-    bool ganados[NIVEL_OCULTO + 1] = {};   //niveles de historia superados
+    int nivelSaco = 0;
+    int nivelVara = 0;
+    int nivelBotas = 0;
+    int manzanas = 0;
+    bool ganados[NIVEL_OCULTO + 1] = {};
     int mejorHistoria = 0;
     int mejorReto = 0;
     int partidasJugadas = 0;
@@ -114,8 +111,8 @@ void borrarPartida(const string &usuario, int nivel);
 
 bool cargarRecords(ModoJuego modo, TablaRecords &tabla);
 bool guardarRecords(ModoJuego modo, const TablaRecords &tabla);
-int posicionEnRecords(const TablaRecords &tabla, int puntaje);   //-1 si no entra
-int agregarRecord(TablaRecords &tabla, const Record &nuevo);     //posicion o -1
+int posicionEnRecords(const TablaRecords &tabla, int puntaje);
+int agregarRecord(TablaRecords &tabla, const Record &nuevo);
 
 bool cargarPerfil(const string &usuario, PerfilJugador &perfil);
 bool guardarPerfil(const PerfilJugador &perfil);
@@ -124,4 +121,4 @@ ResultadoSesion registrarUsuario(const string &nombre, const string &clave);
 ResultadoSesion iniciarSesion(const string &nombre, const string &clave, string &nombreGuardado);
 string textoResultado(ResultadoSesion resultado);
 
-#endif // ARCHIVOS_H
+#endif

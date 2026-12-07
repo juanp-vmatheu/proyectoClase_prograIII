@@ -1,3 +1,4 @@
+//main: crea la QApplication y la Aplicacion, que muestra la pantalla de sesion.
 #include <QApplication>
 #include "Aplicacion.h"
 

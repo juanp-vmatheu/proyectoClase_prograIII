@@ -1,11 +1,13 @@
+//PantallaGameOver: capa que aparece al perder todas las vidas.
+//Funciones: muestra el puntaje y las opciones Reintentar o Volver.
+//Estructura: QWidget hijo de VentanaJuego pintado a mano.
+//Relacion: VentanaJuego la muestra y escucha reintentar y salirAlMenu.
 #ifndef PANTALLAGAMEOVER_H
 #define PANTALLAGAMEOVER_H
 
 #include <QRect>
 #include <QWidget>
 
-//Explicacion: se pone encima del juego cuando el jugador muere.
-//Solo avisa que opcion se eligio, la ventana decide que hacer.
 class PantallaGameOver : public QWidget
 {
     Q_OBJECT
@@ -36,4 +38,4 @@ private:
     QRect m_rectOpcion[TOTAL_OPCIONES];
 };
 
-#endif // PANTALLAGAMEOVER_H
+#endif

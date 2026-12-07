@@ -1,3 +1,7 @@
+//MenuInicio: menu principal (historia, reto, tienda, records, opciones, cerrar sesion, salir).
+//Funciones: dibuja las opciones con cursor, responde a teclado y raton, boton de ayuda y saludo al jugador.
+//Estructura: QWidget pintado a mano en paintEvent.
+//Relacion: Aplicacion escucha sus senales para abrir el mapa, el reto, la tienda, los records o cerrar sesion.
 #ifndef MENUINICIO_H
 #define MENUINICIO_H
 
@@ -8,8 +12,6 @@
 
 class QTimer;
 
-//Explicacion: pantalla de inicio. Todo se dibuja en paintEvent con las
-//hojas de sprites. Se maneja con flechas/WASD + Enter o con el mouse.
 class MenuInicio : public QWidget
 {
     Q_OBJECT
@@ -22,11 +24,11 @@ public:
     void setJugador(const QString &nombre);
 
 signals:
-    void jugarHistoria();//se eligio "Modo historia"
-    void jugarReto();//se eligio "Modo reto" (antes modo libre)
-    void abrirTienda();//se eligio "Tienda"
-    void abrirRecords();//se eligio "Records"
-    void abrirOpciones();//se eligio "Opciones"
+    void jugarHistoria();
+    void jugarReto();
+    void abrirTienda();
+    void abrirRecords();
+    void abrirOpciones();
     void cerrarSesion();
 
 protected:
@@ -55,12 +57,12 @@ private:
 
     int m_opcion = Historia;
     QRect m_rectOpcion[TOTAL_OPCIONES];
-    QRect m_rectAyuda;//boton "?" de la esquina
-    QString m_aviso;//texto que se muestra un rato abajo
+    QRect m_rectAyuda;
+    QString m_aviso;
     QString m_jugador;
 
     QTimer *m_animacion;
-    int m_cuadro = 0;//sube y baja el corazon del cursor
+    int m_cuadro = 0;
 };
 
-#endif // MENUINICIO_H
+#endif

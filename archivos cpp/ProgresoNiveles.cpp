@@ -1,3 +1,4 @@
+//Implementacion de ProgresoNiveles: reglas para abrir niveles.
 #include "ProgresoNiveles.h"
 
 ProgresoNiveles::ProgresoNiveles()
@@ -11,9 +12,9 @@ bool ProgresoNiveles::desbloqueado(int nivel) const
     if (nivel == 1)
         return true;
     if (nivel >= 2 && nivel <= TOTAL_NIVELES)
-        return superado(nivel - 1);   //hay que ganar el anterior
+        return superado(nivel - 1);
     if (nivel == NIVEL_OCULTO)
-        return superado(TOTAL_NIVELES);            //hay que ganar el nivel 3
+        return superado(TOTAL_NIVELES);
     return false;
 }
 

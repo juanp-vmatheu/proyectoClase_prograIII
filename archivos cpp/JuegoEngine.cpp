@@ -1,6 +1,6 @@
+//Implementacion de JuegoEngine: reglas del juego, hilo de enemigos y guardado de partidas.
 #include "JuegoEngine.h"
 #include "ColaBombas.h"
-//[cambio] las 3 clases hijas de Enemigo
 #include "EnemigoBasico.h"
 #include "EnemigoPerseguidor.h"
 #include "EnemigoEspectral.h"
@@ -53,7 +53,6 @@ JuegoEngine::JuegoEngine(QObject *parent)
     m_hiloEnemigos->start();
 }
 
-
 JuegoEngine::~JuegoEngine()
 {
     QMetaObject::invokeMethod(m_ia, &IAEnemigos::detener, Qt::BlockingQueuedConnection);
@@ -72,23 +71,21 @@ JuegoEngine::~JuegoEngine()
     m_capFoto = 0;
 }
 
-
 bool JuegoEngine::nuevaPartida()
 {
     m_esTutorial = false;
-    reiniciarJugador();   //[cambio] con las mejoras de la tienda
+    reiniciarJugador();
     m_puntaje = 0;
     m_tiempoJugado = 0.0;
     return cargarNivel(1);
 }
 
-//[cambio] Igual que nuevaPartida pero empezando en el nivel elegido en el mapa
 bool JuegoEngine::iniciarEnNivel(int numero)
 {
-    if (numero < 1 || numero > NIVEL_RETO)   //[cambio] incluye el modo reto
+    if (numero < 1 || numero > NIVEL_RETO)
         return false;
     m_esTutorial = false;
-    reiniciarJugador();   //[cambio] con las mejoras de la tienda
+    reiniciarJugador();
     m_puntaje = 0;
     m_tiempoJugado = 0.0;
     return cargarNivel(numero);
@@ -97,7 +94,7 @@ bool JuegoEngine::iniciarEnNivel(int numero)
 bool JuegoEngine::iniciarTutorial()
 {
     m_esTutorial = true;
-    reiniciarJugador();   //[cambio] con las mejoras de la tienda
+    reiniciarJugador();
     m_puntaje = 0;
     m_tiempoJugado = 0.0;
     return cargarNivel(NIVEL_TUTORIAL);
@@ -114,7 +111,7 @@ bool JuegoEngine::reintentarNivel()
 {
     if (m_estado != EstadoPartida::GameOver && m_estado != EstadoPartida::Jugando)
         return false;
-    reiniciarJugador();   //[cambio] con las mejoras de la tienda
+    reiniciarJugador();
     m_puntaje = m_puntajeInicioNivel;
     return cargarNivel(m_nivel);
 }
@@ -124,25 +121,22 @@ bool JuegoEngine::cargarNivel(int numero)
     QMutexLocker candado(&m_candado);
     ConfigNivel cfg = obtenerConfigNivel(numero);
 
-
     delete m_bombas;
     m_bombas = nullptr;
-    listaEnemigos.limpiar();   //[cambio] borra (delete) los enemigos del nivel anterior
-
+    listaEnemigos.limpiar();
 
     if (!m_mapa.generarNivel(cfg.filas, cfg.columnas, cfg.terreno))
         return false;
 
-    //3) Crear lo del nivel nuevo. Lo que hacen las bombas lo coordina engine.
     m_bombas = new ColaBombas(&m_mapa, &m_candado);
-    connect(m_bombas, &ColaBombas::celdaCambio, this, &JuegoEngine::celdaCambio);  //se reenvia a la vista
+    connect(m_bombas, &ColaBombas::celdaCambio, this, &JuegoEngine::celdaCambio);
     connect(m_bombas, &ColaBombas::llamaEn, this, &JuegoEngine::alHaberLlama);
 
     m_config = cfg;
     m_nivel = numero;
     m_tiempoRestante = cfg.tiempoLimite;
     m_tiempoAgotado = false;
-    m_tiempoOleada = 0.0;   //[cambio]
+    m_tiempoOleada = 0.0;
     m_oleada = 0;
     m_resumen = ResumenPartida();
     m_puntajeInicioNivel = m_puntaje;
@@ -152,7 +146,7 @@ bool JuegoEngine::cargarNivel(int numero)
     m_movJugador.celda = m_mapa.posicionAparicion();
     m_intencion = Direccion::Ninguna;
 
-    crearEnemigos(cfg);   //[cambio] despues de generar el mapa (necesita celdas libres)
+    crearEnemigos(cfg);
     m_pausado = false;
     actualizarFoto();
 
@@ -171,18 +165,16 @@ void JuegoEngine::actualizar(double dt)
         dt = DT_MAXIMO;
 
     m_tiempoJugado += dt;
-    m_jugador.actualizar(dt);              //descuenta su inmunidad
+    m_jugador.actualizar(dt);
     actualizarTiempo(dt);
-    actualizarOleadas(dt);   //[cambio] solo hace algo en el modo reto
+    actualizarOleadas(dt);
     moverJugador(dt);
-
 
     if (m_estado == EstadoPartida::Jugando) {
         Posicion p = celdaJugador();
         if (m_mapa.celda(p.filas, p.columnas).enLlamas)
             herirJugador();
     }
-    //[cambio] tocar a un enemigo tambien quita vida
     if (m_estado == EstadoPartida::Jugando && listaEnemigos.hayEnemigoEn(celdaJugador()))
         herirJugador();
 }
@@ -195,16 +187,14 @@ void JuegoEngine::actualizarTiempo(double dt)
     if (m_tiempoRestante <= 0.0) {
         m_tiempoRestante = 0.0;
         m_tiempoAgotado = true;
-        soltarElite(m_config.eliteAlAgotarTiempo);   //[cambio]
+        soltarElite(m_config.eliteAlAgotarTiempo);
     }
 }
-
 
 void JuegoEngine::setIntencion(Direccion d)
 {
     m_intencion = d;
 }
-
 
 void JuegoEngine::colocarBomba()
 {
@@ -223,7 +213,6 @@ void JuegoEngine::colocarBomba()
         ++m_resumen.bombasColocadas;
 }
 
-
 void JuegoEngine::alHaberLlama(int fila, int columna)
 {
     QMutexLocker candado(&m_candado);
@@ -232,12 +221,11 @@ void JuegoEngine::alHaberLlama(int fila, int columna)
     if (mismaCelda(celdaJugador(), Posicion{ fila, columna }))
         herirJugador();
 
-    //[cambio] la llama mata a los enemigos de esa celda
     int eliminados = 0;
     int puntos = listaEnemigos.eliminarEn(fila, columna, eliminados);
     sumarEnemigosEliminados(puntos, eliminados);
     if (eliminados > 0 && m_config.enemigosSueltanBonus)
-        soltarBonus(fila, columna);   //nivel 2: dejan una bonificacion
+        soltarBonus(fila, columna);
     if (eliminados > 0)
         actualizarFoto();
 
@@ -254,7 +242,6 @@ void JuegoEngine::herirJugador()
         emit estadoCambio(m_estado);
     }
 }
-
 
 bool JuegoEngine::puedeEntrar(Posicion p) const
 {
@@ -277,10 +264,8 @@ void JuegoEngine::moverJugador(double dt)
         return;
     Movimiento &m = m_movJugador;
 
-
     if (!enMovimiento(m) && m_intencion != Direccion::Ninguna)
         m.orientacion = m_intencion;
-
 
     if (enMovimiento(m) && m_intencion == opuesta(m.paso) && puedeEntrar(m.celda)) {
         m.celda = destino(m);
@@ -296,7 +281,6 @@ void JuegoEngine::moverJugador(double dt)
     if (m.progreso < 1.0)
         return;
 
-    //Llego a la celda siguiente
     m.celda = destino(m);
     m.progreso -= 1.0;
     if (m.progreso >= 1.0)
@@ -346,7 +330,6 @@ EventoCelda JuegoEngine::jugadorLlegoA(int fila, int columna)
     if (celda.tipo != TipoCelda::Vacio)
         return EventoCelda::Nada;
 
-
     if (celda.contenido == Contenido::Portal) {
         if (!portalAbierto())
             return EventoCelda::PortalCerrado;
@@ -361,7 +344,7 @@ EventoCelda JuegoEngine::jugadorLlegoA(int fila, int columna)
         return EventoCelda::Nada;
 
     m_jugador.recogerObjeto(recogido);
-    m_puntaje += esMoneda(recogido) ? PUNTOS_MONEDA : PUNTOS_POWERUP;   //[cambio]
+    m_puntaje += esMoneda(recogido) ? PUNTOS_MONEDA : PUNTOS_POWERUP;
     ++m_resumen.objetosRecogidos;
     return EventoCelda::ObjetoRecogido;
 }
@@ -373,8 +356,6 @@ void JuegoEngine::completarNivel()
     m_estado = hayNivelSiguiente() ? EstadoPartida::NivelCompletado
                                    : EstadoPartida::JuegoTerminado;
     m_intencion = Direccion::Ninguna;
-    //Pendiente : metodo de ColaBombas para detener sus mechas.
-    //Mientras tanto, el engine ignora sus avisos porque ya no esta Jugando.
 }
 
 bool JuegoEngine::portalAbierto() const
@@ -392,20 +373,12 @@ int JuegoEngine::tiempoRestante() const
     return static_cast<int>(m_tiempoRestante);
 }
 
-
 int JuegoEngine::enemigosVivos() const
 {
     QMutexLocker candado(&m_candado);
-    return listaEnemigos.vulnerables();   //[cambio] antes devolvia 0 (los elite no cuentan)
+    return listaEnemigos.vulnerables();
 }
 
-//==================== [cambio] Enemigos ====================
-//Aqui se ve el polimorfismo: las variables son Enemigo* (la clase base)
-//pero cada "new" crea una clase hija distinta. La lista no sabe que tipo
-//es cada uno; al moverlos cada uno usa su propio decidirDireccion().
-
-//Busca una celda libre que no tenga ya otro enemigo y que tenga al menos
-//una salida (para que no nazca encerrado entre bloques). Pocos intentos.
 Posicion JuegoEngine::celdaParaEnemigo() const
 {
     Posicion p = m_mapa.celdaLibreAleatoria();
@@ -414,8 +387,6 @@ Posicion JuegoEngine::celdaParaEnemigo() const
                            || m_mapa.esTransitable(p.filas + 1, p.columnas)
                            || m_mapa.esTransitable(p.filas, p.columnas - 1)
                            || m_mapa.esTransitable(p.filas, p.columnas + 1);
-        //[cambio] lejos del jugador (4 pasos o mas), para que las oleadas no
-        //aparezcan encima de el
         Posicion j = celdaJugador();
         int distancia = abs(p.filas - j.filas) + abs(p.columnas - j.columnas);
         if (tieneSalida && !listaEnemigos.hayEnemigoEn(p) && distancia >= 4)
@@ -431,7 +402,7 @@ void JuegoEngine::crearEnemigos(const ConfigNivel &cfg)
 
     for (int i = 0; i < cfg.enemigosBasicos; ++i) {
         Posicion p = celdaParaEnemigo();
-        if (p.filas < 0) return;   //el mapa ya no tiene celdas libres
+        if (p.filas < 0) return;
         Enemigo *e = new EnemigoBasico(p, rapidez);
         listaEnemigos.agregar(e);
     }
@@ -449,7 +420,6 @@ void JuegoEngine::crearEnemigos(const ConfigNivel &cfg)
     }
 }
 
-//Al acabarse el tiempo salen enemigos elite (invulnerables y rapidos)
 void JuegoEngine::soltarElite(int cantidad)
 {
     const double rapidez = VELOCIDAD_ENEMIGO * m_config.factorVelocidadEnemigos;
@@ -461,13 +431,11 @@ void JuegoEngine::soltarElite(int cantidad)
     actualizarFoto();
 }
 
-//Deja un power-up o moneda al azar donde murio el enemigo
 void JuegoEngine::soltarBonus(int fila, int columna)
 {
     const Contenido opciones[4] = { Contenido::PowerUpFlama, Contenido::PowerUpBomba,
                                     Contenido::PowerUpVelocidad, Contenido::MonedaVerde };
     Contenido c = opciones[QRandomGenerator::global()->bounded(4)];
-    //[cambio] si salio moneda, el color se sortea: verde 60%, azul 30%, roja 10%
     if (c == Contenido::MonedaVerde) {
         int suerte = QRandomGenerator::global()->bounded(100);
         if (suerte >= 90)
@@ -485,13 +453,9 @@ void JuegoEngine::sumarEnemigosEliminados(int puntos, int eliminados)
         return;
     m_puntaje += puntos;
     m_resumen.enemigosEliminados += eliminados;
-    emit jugadorCambio();   //el titulo muestra el puntaje nuevo
+    emit jugadorCambio();
 }
 
-//==================== [cambio] Tienda ====================
-
-//Reinicia la ficha del jugador y le suma lo que compro en la tienda.
-//Se usa restaurar() de Jugador, que ya respeta los topes.
 void JuegoEngine::reiniciarJugador()
 {
     m_jugador.reiniciar();
@@ -509,8 +473,6 @@ void JuegoEngine::setMejoras(int bombasExtra, int alcanceExtra, double velocidad
     m_velocidadExtra = velocidadExtra;
 }
 
-//Manzana: una vida mas. restaurar() no deja pasar de las vidas maximas,
-//asi que si las vidas no subieron es porque ya estaban completas.
 bool JuegoEngine::curarJugador()
 {
     if (m_estado != EstadoPartida::Jugando || !m_jugador.estaVivo())
@@ -525,8 +487,6 @@ bool JuegoEngine::curarJugador()
     return true;
 }
 
-//==================== [cambio] Oleadas del modo reto ====================
-
 void JuegoEngine::actualizarOleadas(double dt)
 {
     if (m_config.segundosOleada <= 0)
@@ -536,12 +496,10 @@ void JuegoEngine::actualizarOleadas(double dt)
         return;
     m_tiempoOleada = 0.0;
     m_oleada++;
-    //cada oleada trae un enemigo mas que la anterior
     soltarOleada(m_config.enemigosPorOleada + m_oleada - 1);
     emit oleadaLlego(m_oleada);
 }
 
-//Mezcla los 3 tipos: basico, perseguidor, espectral, basico...
 void JuegoEngine::soltarOleada(int cantidad)
 {
     const double rapidez = VELOCIDAD_ENEMIGO * m_config.factorVelocidadEnemigos;

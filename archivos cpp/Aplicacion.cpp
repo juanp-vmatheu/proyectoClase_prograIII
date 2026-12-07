@@ -1,3 +1,4 @@
+//Implementacion de Aplicacion: conexiones entre pantallas y flujo sesion, menu, juego y records.
 #include "Aplicacion.h"
 
 #include "VentanaJuego.h"

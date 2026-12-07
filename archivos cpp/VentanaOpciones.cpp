@@ -1,3 +1,4 @@
+//Implementacion de VentanaOpciones: controles de volumen.
 #include "VentanaOpciones.h"
 
 #include <QCheckBox>

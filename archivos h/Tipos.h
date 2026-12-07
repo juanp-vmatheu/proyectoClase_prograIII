@@ -1,6 +1,10 @@
+//Tipos.h: tipos basicos que comparten la logica y la parte visual.
+//Funciones: aPixel() pasa de celda a pixeles; valorMoneda() y esMoneda() dan el valor de cada rupia.
+//Estructura: enums TipoCelda, Contenido y ResultadoDaño; structs Posicion, CeldaMapa, EstadoJugador,
+//ParametrosTerreno y ResumenPartida; constantes del tablero (TAM_CELDA, FILAS_MAXIMAS, INICIO_JUGADOR...).
+//Relacion: lo incluyen casi todas las clases (MapaBomberman, Jugador, JuegoEngine, VistaJuego, Archivos).
 #ifndef TIPOS_H
 #define TIPOS_H
-#include "Tipos.h"
 
 constexpr int TAM_CELDA = 48;
 inline int aPixel(int indice) {
@@ -30,12 +34,11 @@ enum class Contenido {
     PowerUpFlama,
     PowerUpBomba,
     PowerUpVelocidad,
-    MonedaVerde,   //vale 1
-    MonedaAzul,    //vale 5
-    MonedaRoja,    //vale 20
+    MonedaVerde,
+    MonedaAzul,
+    MonedaRoja,
     Portal
 };
-
 
 constexpr int valorMoneda(Contenido c) {
     return c == Contenido::MonedaVerde ? 1
@@ -49,8 +52,6 @@ struct Posicion {
     int columnas;
 };
 
-
-//struct necesario para cnfigNvel
 struct ParametrosTerreno {
     int porcentajeDestructibles;
     int porcentajeReforzado;
@@ -77,21 +78,11 @@ struct ResumenPartida {
     bool portalAlcanzado = false;
 };
 
-//Constantes solicitadas en varias clases:
-
-
-
-
 constexpr int RESISTENCIA_DESTRUCTIBLE = 1;
 constexpr int RESISTENCIA_REFORZADO = 2;
 constexpr Posicion INICIO_JUGADOR={1,1};
-// Limites de tamaño del mapa (deben ser impares: borde + pilares)
 constexpr int DIMENSION_MINIMA = 5;
-//[cambio] mas grandes para el mapa del modo reto (21 x 31)
 constexpr int FILAS_MAXIMAS = 21;
 constexpr int COLUMNAS_MAXIMAS = 31;
-
-
-
 
 #endif

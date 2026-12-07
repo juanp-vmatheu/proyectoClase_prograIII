@@ -1,4 +1,7 @@
-//Juan Pablo Valle Matheu - 22611187 - Programacion III - 06/12/2026
+//PantallaRecords: tablas top 5 de historia y reto y los mejores del jugador.
+//Funciones: mostrar() carga los records desde archivo y resalta el ultimo record nuevo.
+//Estructura: QWidget pintado a mano con dos TablaRecords.
+//Relacion: lee Archivos y el PerfilJugador; Aplicacion la abre desde el menu o al terminar.
 #ifndef PANTALLARECORDS_H
 #define PANTALLARECORDS_H
 
@@ -7,9 +10,6 @@
 #include "Archivos.h"
 #include "FuentePixel.h"
 
-//Explicacion: muestra los 5 mejores puntajes del modo historia y los 5
-//del modo reto. Cada vez que se abre vuelve a leer los archivos.
-//Si se acaba de entrar a la tabla, ese renglon sale en dorado.
 class PantallaRecords : public QWidget
 {
     Q_OBJECT
@@ -20,7 +20,6 @@ public:
 
     explicit PantallaRecords(QWidget *parent = nullptr);
 
-    //posicionNueva = renglon a resaltar (-1 = ninguno)
     void mostrar(ModoJuego modoNuevo = ModoJuego::Historia, int posicionNueva = -1);
     void setPerfil(const PerfilJugador *perfilJugador);
 
@@ -52,4 +51,4 @@ private:
     const PerfilJugador *perfil = nullptr;
 };
 
-#endif // PANTALLARECORDS_H
+#endif

@@ -1,3 +1,4 @@
+//Implementacion de Enemigo: avance del paso y direcciones validas al azar.
 #include "Enemigo.h"
 #include <QRandomGenerator>
 
@@ -16,13 +17,12 @@ Enemigo::~Enemigo()
 void Enemigo::actualizar(double dt, const MapaBomberman &mapa, Posicion jugador)
 {
     if (!enMovimiento(mov)) {
-        Direccion d = decidirDireccion(mapa, jugador);   //<- cada hija responde distinto
+        Direccion d = decidirDireccion(mapa, jugador);
         if (d == Direccion::Ninguna || !puedePisar(mapa, vecina(mov.celda, d)))
             return;
         mov.paso = d;
         mov.orientacion = d;
     }
-
 
     if (!puedePisar(mapa, destino(mov)) && mov.progreso < 0.5) {
         mov.celda = destino(mov);

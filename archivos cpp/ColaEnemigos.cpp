@@ -1,3 +1,4 @@
+//Implementacion de ColaEnemigos: recorrido, borrado de nodos y copia de la foto.
 #include "ColaEnemigos.h"
 
 ColaEnemigos::ColaEnemigos()
@@ -33,11 +34,9 @@ void ColaEnemigos::agregar(Enemigo *nuevo)
 void ColaEnemigos::actualizarTodos(double dt, const MapaBomberman &mapa, Posicion jugador)
 {
     for (NodoEnemigo *aux = cabeza; aux != nullptr; aux = aux->siguiente)
-        aux->dato->actualizar(dt, mapa, jugador);   //llamada polimorfica
+        aux->dato->actualizar(dt, mapa, jugador);
 }
 
-//Recorre con dos punteros (anterior y actual) para poder sacar nodos
-//de en medio de la lista sin perder el resto. lista soblemente enlazada
 int ColaEnemigos::eliminarEn(int f, int c, int &eliminados)
 {
     int puntos = 0;
@@ -49,7 +48,7 @@ int ColaEnemigos::eliminarEn(int f, int c, int &eliminados)
         Posicion p = actual->dato->celda();
         if (p.filas == f && p.columnas == c && !actual->dato->esInvulnerable()) {
             NodoEnemigo *borrar = actual;
-            puntos += borrar->dato->puntos();   //cada tipo da puntos distintos
+            puntos += borrar->dato->puntos();
             ++eliminados;
 
             if (anterior == nullptr)
@@ -71,7 +70,6 @@ int ColaEnemigos::eliminarEn(int f, int c, int &eliminados)
     return puntos;
 }
 
-//Revisa uno por uno; si alguno esta en llamas usa eliminarEn() con su celda
 int ColaEnemigos::eliminarEnLlamas(const MapaBomberman &mapa, int &eliminados)
 {
     int puntos = 0;
@@ -84,7 +82,7 @@ int ColaEnemigos::eliminarEnLlamas(const MapaBomberman &mapa, int &eliminados)
             int muertos = 0;
             puntos += eliminarEn(p.filas, p.columnas, muertos);
             eliminados += muertos;
-            aux = cabeza;   //la lista cambio: se vuelve a empezar
+            aux = cabeza;
         } else {
             aux = aux->siguiente;
         }

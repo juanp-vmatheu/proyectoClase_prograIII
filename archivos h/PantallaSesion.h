@@ -1,3 +1,8 @@
+//PantallaSesion: inicio de sesion y registro de jugadores.
+//Funciones: dos campos (usuario y clave oculta) y los botones Entrar, Registrarse y Salir;
+//muestra el error si algo falla.
+//Estructura: QWidget pintado a mano con dos QLineEdit.
+//Relacion: usa iniciarSesion/registrarUsuario de Archivos y avisa a Aplicacion con sesionIniciada.
 #ifndef PANTALLASESION_H
 #define PANTALLASESION_H
 
@@ -52,4 +57,4 @@ private:
     bool mensajeEsError = false;
 };
 
-#endif // PANTALLASESION_H
+#endif

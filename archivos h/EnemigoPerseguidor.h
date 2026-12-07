@@ -1,8 +1,12 @@
+//EnemigoPerseguidor: hijo de Enemigo que persigue al jugador cuando lo ve.
+//Funciones: lineaDeVision() revisa la fila o columna del jugador hasta topar con un muro;
+//si lo ve lo sigue y va mas rapido, si no patrulla como el basico.
+//Estructura: agrega el dato persiguiendo.
+//Relacion: EnemigoElite hereda de esta clase; vive en ColaEnemigos.
 #ifndef ENEMIGOPERSEGUIDOR_H
 #define ENEMIGOPERSEGUIDOR_H
 
 #include "Enemigo.h"
-
 
 class EnemigoPerseguidor : public Enemigo
 {
@@ -21,4 +25,4 @@ protected:
     bool persiguiendo;
 };
 
-#endif // ENEMIGOPERSEGUIDOR_H
+#endif

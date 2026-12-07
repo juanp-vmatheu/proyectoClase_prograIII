@@ -1,3 +1,4 @@
+//Implementacion de PantallaSesion: campos, botones y validacion de la sesion.
 #include "PantallaSesion.h"
 
 #include <QCloseEvent>

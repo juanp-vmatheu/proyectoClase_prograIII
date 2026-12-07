@@ -1,3 +1,7 @@
+//Sonido: musica de fondo y efectos del juego (Qt Multimedia).
+//Funciones: tocarMusica, tocarNivel, tocarEfecto y ajustar volumen de musica y efectos.
+//Estructura: un QMediaPlayer con QAudioOutput y un arreglo de QSoundEffect.
+//Relacion: Aplicacion es dueno de uno solo y lo pasa a VentanaJuego y VentanaOpciones.
 #ifndef SONIDO_H
 #define SONIDO_H
 
@@ -5,11 +9,9 @@
 #include <QMediaPlayer>
 #include <QSoundEffect>
 
-enum class Musica { Ninguna, Menu, Nivel1, Nivel2, Nivel3, Reto };   //[cambio] Reto
+enum class Musica { Ninguna, Menu, Nivel1, Nivel2, Nivel3, Reto };
 enum class Efecto { Bomba, Explosion, Golpe, Objeto, GameOver };
 
-//Explicacion: una sola musica a la vez (QMediaPlayer) y los efectos
-//cortos con QSoundEffect. No usa memoria dinamica propia.
 class Sonido
 {
 public:
@@ -22,7 +24,6 @@ public:
     void tocarNivel(int nivel);
     void tocarEfecto(Efecto efecto);
 
-    //volumen de 0 a 100; si no esta activo no suena
     void ajustarMusica(int volumen, bool activa);
     void ajustarEfectos(int volumen, bool activos);
     int volumenMusica() const { return m_volMusica; }
@@ -43,4 +44,4 @@ private:
     bool m_efectosActivos = true;
 };
 
-#endif // SONIDO_H
+#endif

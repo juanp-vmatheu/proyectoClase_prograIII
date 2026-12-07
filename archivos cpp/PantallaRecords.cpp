@@ -1,4 +1,4 @@
-//Juan Pablo Valle Matheu - 22611187 - Programacion III - 06/12/2026
+//Implementacion de PantallaRecords: dibujo de las tablas de records.
 #include "PantallaRecords.h"
 
 #include <QCloseEvent>
@@ -37,7 +37,6 @@ void PantallaRecords::mostrar(ModoJuego modoNuevo, int posicionNueva)
     update();
 }
 
-//La fuente no tiene ":" asi que el tiempo se escribe "2m 05s"
 QString PantallaRecords::textoTiempo(int segundos)
 {
     return QString("%1m %2s").arg(segundos / 60).arg(segundos % 60, 2, 10, QChar('0'));
@@ -56,7 +55,6 @@ void PantallaRecords::dibujarTabla(QPainter &p, int y, const QString &titulo,
     dibujarMarco(p, hojaFuentes, QRect(36, y, ANCHO - 72, 200), 2);
     fuenteOro.dibujarCentrado(p, ANCHO / 2, y + 14, titulo, 2);
 
-    //encabezados de las columnas
     const int colNombre = 64, colPuntos = 270, colTiempo = 380, colNivel = 476;
     fuenteGris.dibujar(p, colNombre, y + 46, "Nombre", 1);
     fuenteGris.dibujar(p, colPuntos, y + 46, "Puntos", 1);
@@ -98,7 +96,7 @@ void PantallaRecords::paintEvent(QPaintEvent *)
         fuenteOro.dibujarCentrado(p, ANCHO / 2, 534, tuyos, 1);
     }
     fuenteGris.dibujarCentrado(p, ANCHO / 2, 560, "Esc o Enter para volver", 2);
-    dibujarIconoBoton(p, IconoBoton::Volver, rectBotonVolver(), hojaFuentes, fuenteOro);   //[cambio]
+    dibujarIconoBoton(p, IconoBoton::Volver, rectBotonVolver(), hojaFuentes, fuenteOro);
 }
 
 void PantallaRecords::keyPressEvent(QKeyEvent *event)
@@ -116,7 +114,6 @@ void PantallaRecords::keyPressEvent(QKeyEvent *event)
 
 void PantallaRecords::mousePressEvent(QMouseEvent *event)
 {
-    //[cambio] solo el boton volver regresa (antes cualquier clic)
     if (event->button() == Qt::LeftButton && rectBotonVolver().contains(event->position().toPoint())) {
         emit volver();
     }

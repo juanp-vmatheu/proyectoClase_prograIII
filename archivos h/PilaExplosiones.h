@@ -1,15 +1,15 @@
-//Juan Pablo Valle Matheu - 22611187 - Programacion III - 06/12/2026
+//PilaExplosiones: pila enlazada (LIFO) de NodoPila* para la reaccion en cadena.
+//Funciones: apilar, desapilar, verTope, estaVacia, cantidad y vaciar.
+//Estructura: puntero tope y contador; el destructor libera los nodos pero no las bombas.
+//Relacion: ColaBombas apila cada bomba alcanzada por una llama y las detona una por una sin recursion.
 #ifndef PILAEXPLOSIONES_H
 #define PILAEXPLOSIONES_H
 
 struct NodoBomba;
 
-//Explicacion: pila (LIFO) hecha a mano con nodos y punteros.
-//La usa ColaBombas para la reaccion en cadena: cuando una llama toca
-//otra bomba, esa bomba se apila y explota despues, sin recursividad.
 struct NodoPila {
     NodoBomba *bomba = nullptr;
-    NodoPila *siguiente = nullptr;   //el de abajo en la pila
+    NodoPila *siguiente = nullptr;
 };
 
 class PilaExplosiones
@@ -21,16 +21,16 @@ public:
     PilaExplosiones(const PilaExplosiones &) = delete;
     PilaExplosiones &operator=(const PilaExplosiones &) = delete;
 
-    void apilar(NodoBomba *bomba);   //push: entra arriba
-    NodoBomba *desapilar();          //pop: sale el de arriba (nullptr si esta vacia)
-    NodoBomba *verTope() const;      //peek: mira el de arriba sin sacarlo
+    void apilar(NodoBomba *bomba);
+    NodoBomba *desapilar();
+    NodoBomba *verTope() const;
     bool estaVacia() const;
     int cantidad() const;
-    void vaciar();                   //borra todos los nodos
+    void vaciar();
 
 private:
     NodoPila *tope;
     int total;
 };
 
-#endif // PILAEXPLOSIONES_H
+#endif

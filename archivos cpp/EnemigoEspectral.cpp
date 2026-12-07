@@ -1,3 +1,4 @@
+//Implementacion de EnemigoEspectral: paso a traves de bloques destructibles.
 #include "EnemigoEspectral.h"
 
 namespace {
@@ -26,7 +27,6 @@ bool EnemigoEspectral::puedePisar(const MapaBomberman &mapa, Posicion p) const
     const CeldaMapa &c = mapa.celda(p.filas, p.columnas);
     return (c.tipo == TipoCelda::Vacio || c.tipo == TipoCelda::Destructible) && !c.tieneBomba;
 }
-
 
 Direccion EnemigoEspectral::decidirDireccion(const MapaBomberman &mapa, Posicion)
 {

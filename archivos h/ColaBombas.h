@@ -1,3 +1,10 @@
+//ColaBombas: cola enlazada de NodoBomba* con las bombas puestas y sus llamas.
+//Funciones: colocar una bomba, explotarla al terminar su mecha (QTimer de un solo disparo),
+//reaccion en cadena con PilaExplosiones, apagar las llamas y limpiar todo al cambiar de nivel.
+//Estructura: cada NodoBomba guarda celda, alcance, sus dos QTimer y un arreglo dinamico de llamas;
+//las bombas nuevas entran al final, asi la mas vieja (la primera en explotar) queda en la cabeza.
+//Relacion: JuegoEngine la crea y le pasa su MapaBomberman y su candado; avisa con las senales
+//celdaCambio, llamaEn y bloqueDestruido.
 #ifndef COLABOMBAS_H
 #define COLABOMBAS_H
 
@@ -7,8 +14,7 @@
 #include "MapaTemporal.h"
 
 class QTimer;
-class PilaExplosiones;   //[cambio]
-
+class PilaExplosiones;
 
 struct NodoBomba {
     int fila = 0;
@@ -19,7 +25,6 @@ struct NodoBomba {
     QTimer *mecha = nullptr;
     QTimer *llama = nullptr;
 
-    //celdas donde quedaron llamas (arreglo dinamico)
     Posicion *celdasLlama = nullptr;
     int cantLlamas = 0;
 
@@ -40,18 +45,18 @@ public:
     ColaBombas(const ColaBombas &) = delete;
     ColaBombas &operator=(const ColaBombas &) = delete;
 
-    bool colocar(int f, int c, int alcance);//true si se pudo poner la bomba
-    int bombasActivas() const;//bombas que todavia no explotan
-    void limpiar();//borra todas las bombas (por ejemplo al cambiar de nivel)
+    bool colocar(int f, int c, int alcance);
+    int bombasActivas() const;
+    void limpiar();
 
 signals:
-    void celdaCambio(int f, int c);//la vista debe redibujar esa celda
-    void llamaEn(int f, int c);//hay una llama nueva en esa celda
+    void celdaCambio(int f, int c);
+    void llamaEn(int f, int c);
     void bloqueDestruido(int f, int c);
 
 private:
     void explotar(NodoBomba *nodo);
-    void detonar(NodoBomba *nodo, PilaExplosiones &pendientes);   //[cambio]
+    void detonar(NodoBomba *nodo, PilaExplosiones &pendientes);
     void apagarLlamas(NodoBomba *nodo);
     void agregarLlama(NodoBomba *nodo, int f, int c);
     NodoBomba *buscar(int f, int c) const;
@@ -63,4 +68,4 @@ private:
     NodoBomba *m_cabeza = nullptr;
 };
 
-#endif // COLABOMBAS_H
+#endif

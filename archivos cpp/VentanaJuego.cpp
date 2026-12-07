@@ -1,3 +1,4 @@
+//Implementacion de VentanaJuego: bucle principal, eventos de la partida y guardado al salir.
 #include "VentanaJuego.h"
 #include "VistaJuego.h"
 
@@ -31,11 +32,10 @@ VentanaJuego::VentanaJuego(Sonido *sonido, PerfilJugador *perfil, int nivelInici
 
     connect(m_vista, &VistaJuego::intencionCambiada, &m_engine, &JuegoEngine::setIntencion);
     connect(m_vista, &VistaJuego::bombaSolicitada, &m_engine, &JuegoEngine::colocarBomba);
-    connect(m_vista, &VistaJuego::manzanaSolicitada, this, &VentanaJuego::usarManzana);   //[cambio]
+    connect(m_vista, &VistaJuego::manzanaSolicitada, this, &VentanaJuego::usarManzana);
     connect(&m_engine, &JuegoEngine::oleadaLlego, this, [this](int numero) {
-        mostrarAviso(QString("¡Llega la oleada %1!").arg(numero));   //[cambio] modo reto
+        mostrarAviso(QString("¡Llega la oleada %1!").arg(numero));
     });
-
 
     connect(&m_engine, &JuegoEngine::celdaCambio, m_vista, &VistaJuego::actualizarCelda);
     connect(&m_engine, &JuegoEngine::jugadorCambio, this, &VentanaJuego::actualizarTitulo);
@@ -49,14 +49,11 @@ VentanaJuego::VentanaJuego(Sonido *sonido, PerfilJugador *perfil, int nivelInici
     connect(m_gameOver, &PantallaGameOver::reintentar, this, &VentanaJuego::reintentar);
     connect(m_gameOver, &PantallaGameOver::salirAlMenu, this, &VentanaJuego::close);
 
-    //[cambio] botones del panel: volver (al mapa o al menu), reiniciar el
-    //nivel y salir del juego
     connect(m_panel, &PanelInfo::volverPresionado, this, &VentanaJuego::close);
     connect(m_panel, &PanelInfo::reiniciarPresionado, this, &VentanaJuego::reiniciarNivel);
     connect(m_panel, &PanelInfo::salirPresionado, this, &VentanaJuego::salirDelJuego);
 
     connect(m_bucle, &QTimer::timeout, this, &VentanaJuego::tick);
-
 
     QPixmap imagen(TAM_BOTON_AYUDA, TAM_BOTON_AYUDA);
     imagen.fill(Qt::transparent);
@@ -83,8 +80,6 @@ VentanaJuego::VentanaJuego(Sonido *sonido, PerfilJugador *perfil, int nivelInici
     capa->addWidget(m_vista);
     setCentralWidget(contenedor);
 
-
-    //[cambio] las mejoras de la tienda se aplican al empezar (y al reintentar)
     m_engine.setMejoras(m_perfil->nivelSaco, m_perfil->nivelVara, m_perfil->nivelBotas * 1.0);
     bool continua = false;
     PartidaGuardada guardada;
@@ -102,7 +97,6 @@ VentanaJuego::VentanaJuego(Sonido *sonido, PerfilJugador *perfil, int nivelInici
     m_bucle->start(MS_POR_TICK);
 }
 
-
 VentanaJuego::~VentanaJuego()
 {
     m_bucle->stop();
@@ -116,7 +110,7 @@ void VentanaJuego::mostrarNivel()
     m_aviso.clear();
     m_vidasAntes = m_engine.jugador().vidas();
     m_puntajeAntes = m_engine.puntaje();
-    m_monedasInicioNivel = m_engine.jugador().monedas();   //[cambio]
+    m_monedasInicioNivel = m_engine.jugador().monedas();
     m_sonido->tocarNivel(m_engine.nivel());
     m_botonAyuda->setGeometry(rectBotonAyuda(m_vista->width()));
     m_botonAyuda->raise();
@@ -127,22 +121,20 @@ void VentanaJuego::mostrarNivel()
     actualizarTitulo();
 }
 
-
 void VentanaJuego::tick()
 {
     const double dt = static_cast<double>(m_reloj.restart()) / 1000.0;
-    m_engine.actualizar(dt);   //1) la logica avanza
-    m_vista->sincronizar(dt);  //2) la vista copia lo que ve
+    m_engine.actualizar(dt);
+    m_vista->sincronizar(dt);
     m_panel->actualizar(dt);
-    actualizarTitulo();        //solo cambia el titulo si el texto cambio
+    actualizarTitulo();
 }
 
 void VentanaJuego::alCambiarEstado(EstadoPartida estado)
 {
-    //[cambio] se avisa que nivel se gano (lo usa el mapa de niveles)
     if ((estado == EstadoPartida::NivelCompletado || estado == EstadoPartida::JuegoTerminado)
         && !m_engine.esTutorial()) {
-        guardarRupias();   //[cambio] las rupias solo se guardan al ganar el nivel
+        guardarRupias();
         borrarPartida(m_perfil->usuario, m_engine.nivel());
         emit nivelSuperado(m_engine.nivel());
     }
@@ -177,7 +169,6 @@ void VentanaJuego::alCambiarEstado(EstadoPartida estado)
     }
 }
 
-
 void VentanaJuego::reintentar()
 {
     if (!m_engine.reintentarNivel())
@@ -187,7 +178,6 @@ void VentanaJuego::reintentar()
     mostrarNivel();
 }
 
-//Los sonidos se sacan de los avisos que ya manda el engine
 void VentanaJuego::sonarCelda(int fila, int columna)
 {
     if (m_engine.estado() != EstadoPartida::Jugando)
@@ -217,7 +207,6 @@ void VentanaJuego::mostrarAviso(const QString &texto)
     m_panel->setAviso(texto);
     actualizarTitulo();
     if (m_engine.estado() == EstadoPartida::Jugando) {
-        //los avisos durante el juego se borran solos
         QTimer::singleShot(2000, this, [this, texto]() {
             if (m_aviso == texto) {
                 m_aviso.clear();
@@ -230,21 +219,18 @@ void VentanaJuego::mostrarAviso(const QString &texto)
 
 void VentanaJuego::actualizarTitulo()
 {
-    //el panel de la izquierda ya muestra vidas, tiempo y puntaje;
-    //el titulo solo dice el nivel y lo que el panel no tiene
     const Jugador &j = m_engine.jugador();
-    //[cambio] el nivel 4 se muestra como "Nivel oculto" y el 5 como "Modo reto"
     QString nombreNivel = QString("Nivel %1").arg(m_engine.nivel());
     if (m_engine.nivel() == NIVEL_OCULTO)
         nombreNivel = "Nivel oculto";
     else if (m_engine.nivel() == NIVEL_RETO)
         nombreNivel = QString("Modo reto (oleada %1)").arg(m_engine.oleada());
     QString titulo = QString("Bomberman  |  %1").arg(nombreNivel);
-    titulo += QString("  |  Rupias: %1").arg(j.monedas() - m_monedasInicioNivel);   //[cambio]
+    titulo += QString("  |  Rupias: %1").arg(j.monedas() - m_monedasInicioNivel);
     if (m_perfil->manzanas > 0)
         titulo += "  |  Manzana (E)";
     if (m_engine.puntaje() > m_puntajeMaximo)
-        m_puntajeMaximo = m_engine.puntaje();   //[cambio] para los records
+        m_puntajeMaximo = m_engine.puntaje();
     if (!m_aviso.isEmpty())
         titulo += "  |  " + m_aviso;
 
@@ -253,7 +239,6 @@ void VentanaJuego::actualizarTitulo()
         setWindowTitle(m_titulo);
     }
 }
-
 
 void VentanaJuego::abrirAyuda()
 {
@@ -275,7 +260,6 @@ QGraphicsScene *VentanaJuego::escena() const
     return m_vista->scene();
 }
 
-//[cambio] Manzana de la tienda: cura un corazon y se gasta
 void VentanaJuego::usarManzana()
 {
     if (m_perfil->manzanas <= 0) {
@@ -293,7 +277,6 @@ void VentanaJuego::usarManzana()
     mostrarAviso("¡Te comiste la manzana!");
 }
 
-//[cambio] Pasa a la bolsa las rupias que se recogieron en este nivel
 void VentanaJuego::guardarRupias()
 {
     int ganadas = m_engine.jugador().monedas() - m_monedasInicioNivel;
@@ -304,8 +287,6 @@ void VentanaJuego::guardarRupias()
     guardarPerfil(*m_perfil);
 }
 
-//[cambio] Al cerrar (con la X o desde game over) se avisa una sola vez
-//el mejor puntaje de esta partida para los records
 void VentanaJuego::closeEvent(QCloseEvent *event)
 {
     m_bucle->stop();
@@ -326,8 +307,6 @@ void VentanaJuego::closeEvent(QCloseEvent *event)
     event->accept();
 }
 
-//[cambio] Boton "reiniciar" del panel: el nivel empieza de nuevo
-//(el engine deja reintentar mientras se juega o en game over)
 void VentanaJuego::reiniciarNivel()
 {
     if (!m_engine.reintentarNivel())
@@ -338,12 +317,8 @@ void VentanaJuego::reiniciarNivel()
     mostrarNivel();
 }
 
-//[cambio] Boton "salir" del panel: cierra la partida (se guarda el record
-//si entra) y despues cierra todo el programa
 void VentanaJuego::salirDelJuego()
 {
     close();
-    //exit y no quit: quit le pide a cada ventana abierta que se cierre y el
-    //mapa de niveles lo rechaza (su closeEvent vuelve al menu)
     QTimer::singleShot(0, qApp, []() { QCoreApplication::exit(0); });
 }

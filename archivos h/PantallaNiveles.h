@@ -1,3 +1,8 @@
+//PantallaNiveles: mapa del modo historia para elegir nivel.
+//Funciones: dibuja el camino y los marcadores, marca los niveles con partida guardada y
+//emite nivelElegido o volver.
+//Estructura: QWidget pintado a mano; guarda que niveles tienen partida al mostrarse.
+//Relacion: lee ProgresoNiveles y usa hayPartida() de Archivos; Aplicacion abre el juego.
 #ifndef PANTALLANIVELES_H
 #define PANTALLANIVELES_H
 
@@ -12,12 +17,6 @@
 class QTimer;
 class ProgresoNiveles;
 
-//Explicacion: mapa para elegir nivel del modo historia. Dibuja
-//la imagen assets/propios/mapa_niveles.png de fondo y encima un marcador por
-//nivel: 1 (montana), 2 (templo), 3 (torre en el agua) y el oculto (arboleda).
-//La franja gris de la imagen se tapa con el panel del titulo.
-//Se maneja con flechas/WASD + Enter o con el mouse; Esc vuelve al menu.
-//No decide que niveles estan abiertos: se lo pregunta a ProgresoNiveles.
 class PantallaNiveles : public QWidget
 {
     Q_OBJECT
@@ -25,12 +24,10 @@ class PantallaNiveles : public QWidget
 public:
     static const int ANCHO = 624;
     static const int ALTO = 600;
-    static const int TOTAL_MARCADORES = 4;   //niveles 1, 2, 3 y oculto
+    static const int TOTAL_MARCADORES = 4;
 
     PantallaNiveles(const ProgresoNiveles *progreso, QWidget *parent = nullptr);
 
-    //se llama cada vez que se abre (por si cambio el progreso).
-    //[cambio] ya no hay modo libre: el modo reto no usa este mapa
     void mostrar();
     void setUsuario(const string &nombre);
 
@@ -46,21 +43,17 @@ protected:
     void closeEvent(QCloseEvent *event) override;
 
 private:
-    //Donde va cada marcador, en fraccion del ancho y alto de la ventana
-    //(0.5, 0.5 = el centro). Cambialos para que caigan sobre tu mapa.
     static const QPointF POSICION[TOTAL_MARCADORES];
     static const int RADIO = 22;
-    static const int RADIO_OCULTO = 16;   //la arboleda es chica
+    static const int RADIO_OCULTO = 16;
 
-    //Panel que tapa la franja gris del mapa (en pixeles de la ventana).
-    //Tiene forma de L: deja libre la arboleda de arriba a la izquierda.
-    static const int PANEL_DERECHA = 470;   //donde termina la franja gris
+    static const int PANEL_DERECHA = 470;
     static const int PANEL_ABAJO = 121;
-    static const int ARBOLEDA_ANCHO = 39;   //la arboleda va de x=0 a 39
-    static const int ARBOLEDA_ARRIBA = 60;  //y de y=60 a 121
+    static const int ARBOLEDA_ANCHO = 39;
+    static const int ARBOLEDA_ARRIBA = 60;
 
-    static QRect rectVolver();   //[cambio]
-    static int nivelDe(int marcador);   //marcador 3 -> NIVEL_OCULTO
+    static QRect rectVolver();
+    static int nivelDe(int marcador);
     QPoint centro(int marcador) const;
     static int radio(int marcador);
     bool abierto(int nivel) const;
@@ -73,11 +66,11 @@ private:
     void dibujarMarcador(QPainter &p, int marcador);
     void dibujarPanel(QPainter &p);
 
-    const ProgresoNiveles *progreso;   //es de main, aqui solo se lee
+    const ProgresoNiveles *progreso;
     FuentePixel fuente;
     FuentePixel fuenteOro;
-    QPixmap fondo;          //mapa_niveles.png (puede estar vacio)
-    QPixmap hojaFuentes;    //corazon del cursor
+    QPixmap fondo;
+    QPixmap hojaFuentes;
 
     int seleccion = 0;
     string usuario;
@@ -87,4 +80,4 @@ private:
     int cuadro = 0;
 };
 
-#endif // PANTALLANIVELES_H
+#endif

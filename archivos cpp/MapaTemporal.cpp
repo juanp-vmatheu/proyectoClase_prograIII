@@ -1,3 +1,4 @@
+//Implementacion de MapaBomberman: generacion aleatoria y manejo de la matriz dinamica.
 #include "MapaTemporal.h"
 
 #include <QDebug>
@@ -42,9 +43,6 @@ void MapaBomberman::liberar(){
     columnas = 0;
 }
 
-
-//[cambio] Cambia el tamaño de la matriz. Primero reserva la nueva y solo si todo
-//salio bien libera la vieja: si se acaba la memoria, el mapa anterior sigue intacto.
 bool MapaBomberman::redimensionar(int nFilas, int nCol)
 {
     if (nFilas < DIMENSION_MINIMA || nCol < DIMENSION_MINIMA ||
@@ -77,7 +75,6 @@ bool MapaBomberman::redimensionar(int nFilas, int nCol)
     return true;
 }
 
-//[cambio] El engine llama a esta: tamaño del nivel + terreno
 bool MapaBomberman::generarNivel(int nFilas, int nCol, const ParametrosTerreno &p)
 {
     if (!redimensionar(nFilas, nCol))
@@ -85,8 +82,6 @@ bool MapaBomberman::generarNivel(int nFilas, int nCol, const ParametrosTerreno &
     generarNivel(p);
     return true;
 }
-
-////---Funcinees ee geneacion//
 
 void MapaBomberman::generarNivel(const ParametrosTerreno &p)
 {
@@ -105,8 +100,6 @@ void MapaBomberman::generarNivel(const ParametrosTerreno &p)
     colocarContenido(Contenido::PowerUpFlama, p.powerUpsFlama);
     colocarContenido(Contenido::PowerUpBomba, p.powerUpsBomba);
     colocarContenido(Contenido::PowerUpVelocidad, p.powerUpsVelocidad);
-    //[cambio] las monedas se reparten por color: pocas rojas (20),
-    //algunas azules (5) y el resto verdes (1)
     int rojas = p.monedas / 6;
     int azules = p.monedas / 3;
     colocarContenido(Contenido::MonedaRoja, rojas);
@@ -114,7 +107,7 @@ void MapaBomberman::generarNivel(const ParametrosTerreno &p)
     colocarContenido(Contenido::MonedaVerde, p.monedas - rojas - azules);
 
 }
-void MapaBomberman::vaciarCelda(){//coloca ceeldas con valores por defecto
+void MapaBomberman::vaciarCelda(){
     if(mapa==nullptr){
         return;
     }
@@ -166,9 +159,6 @@ int MapaBomberman::contarCeldasDisponibles()const{
     return total;
 }
 
-
-//Esta funcion es auxiliar para ColocarBloquesDestructibles y marcarCeldasReforzadas
-//Sorte una celda que cumpla una condicion
 Posicion MapaBomberman::elegirCelda(TipoCelda tipoRequerido, bool soloSinContenido) const
 {
     int candidatas=0;
@@ -212,7 +202,6 @@ Posicion MapaBomberman::elegirCelda(TipoCelda tipoRequerido, bool soloSinConteni
 
 }
 
-//Funcion para colocar LOS BLOQUES DESTRUCTIBLES y colocar resistencia
 void MapaBomberman::colocarBloquesDestructibles(int cantidad){
     for(int i=0; i<cantidad;++i){
         Posicion p=elegirCelda(TipoCelda::Vacio,false);
@@ -234,7 +223,6 @@ void MapaBomberman::marcarCeldasReforzadas(int cantidad)
     }
 }
 
-//Colocar Contenido
 void MapaBomberman::colocarContenido(Contenido tipo, int cantidad)
 {
     for (int k = 0; k < cantidad; ++k) {
@@ -249,11 +237,6 @@ void MapaBomberman::colocarContenido(Contenido tipo, int cantidad)
     }
 }
 
-
-//---Funciones de consultas: comunicacion entre logica y visual---
-//Lo visual pregunta al terreno no modifica memooria y representacion
-//logica
-
 bool MapaBomberman::enLimites(int f, int c) const
 {
     return mapa != nullptr && f >= 0 && f < filas && c >= 0 && c < columnas;
@@ -266,13 +249,11 @@ bool MapaBomberman::esTransitable(int f, int c) const
     }
     return mapa[f][c].tipo == TipoCelda::Vacio && !mapa[f][c].tieneBomba;
 }
-//Funcion especial para enemigos espctrales: que atraviesan bloques
 
 bool MapaBomberman::esTransitableEspectral(int f, int c) const
 {
     return enLimites(f, c) && mapa[f][c].tipo != TipoCelda::MuroFijo;
 }
-
 
 bool MapaBomberman::esMuroFijo(int f, int c) const
 {
@@ -288,7 +269,7 @@ bool MapaBomberman::esDestructible(int f, int c) const
 
 Posicion MapaBomberman::posicionAparicion() const
 {
-    return INICIO_JUGADOR;   //el dato vive en un solo lugar (Tipos.h)
+    return INICIO_JUGADOR;
 }
 
 bool MapaBomberman::esZonaAparicion(int f, int c) const
@@ -309,14 +290,11 @@ Posicion MapaBomberman::celdaLibreAleatoria() const
     return elegirCelda(TipoCelda::Vacio, false);
 }
 
-//----Getters
 int MapaBomberman::getFilas() const {
     return filas; }
 int MapaBomberman::getColumnas() const {
     return columnas; }
 
-
-//-Funciones de modificacion---:
 ResultadoDaño MapaBomberman::dañarBloque(int f, int c){
     if (!esDestructible(f, c)){
         return ResultadoDaño::noDañable;
@@ -412,8 +390,6 @@ void MapaBomberman::imprimir()
     }
 }
 
-//[cambio] (enemigos) agregado para que los enemigos suelten bonificaciones.
-//Solo pone el objeto si la celda esta vacia y no tiene nada encima.
 bool MapaBomberman::soltarContenido(int f, int c, Contenido contenido)
 {
     if (!enLimites(f, c) || mapa[f][c].tipo != TipoCelda::Vacio

@@ -1,3 +1,4 @@
+//Implementacion de PantallaNiveles: dibujo del mapa de niveles y seleccion.
 #include "PantallaNiveles.h"
 
 #include <QCloseEvent>
@@ -11,13 +12,11 @@
 #include "ProgresoNiveles.h"
 #include "Archivos.h"
 
-//Posiciones de los marcadores (fraccion de la ventana): 1, 2, 3 y oculto.
-//Si tu mapa tiene los lugares en otro sitio, cambia solo estos numeros.
 const QPointF PantallaNiveles::POSICION[TOTAL_MARCADORES] = {
-    QPointF(0.560, 0.235),   //nivel 1: calabozo arriba de la montana
-    QPointF(0.950, 0.520),   //nivel 2: templo del lado derecho
-    QPointF(0.468, 0.940),   //nivel 3: torre rodeada de agua (abajo)
-    QPointF(0.032, 0.172)    //nivel oculto: arboleda de arriba a la izquierda
+    QPointF(0.560, 0.235),
+    QPointF(0.950, 0.520),
+    QPointF(0.468, 0.940),
+    QPointF(0.032, 0.172)
 };
 
 PantallaNiveles::PantallaNiveles(const ProgresoNiveles *progresoJuego, QWidget *parent)
@@ -27,7 +26,6 @@ PantallaNiveles::PantallaNiveles(const ProgresoNiveles *progresoJuego, QWidget *
     fuenteOro(QColor(248, 208, 56)),
     animacion(new QTimer(this))
 {
-    //si el archivo es el marcador de posicion o no existe, se ve igual (ver dibujarFondo)
     fondo = QPixmap(":/propios/mapa_niveles.png");
     hojaFuentes = cargarHoja(":/sprites/zelda/fuentes.png");
 
@@ -72,7 +70,6 @@ int PantallaNiveles::radio(int marcador)
     return (marcador == TOTAL_MARCADORES - 1) ? RADIO_OCULTO : RADIO;
 }
 
-//La decision es de ProgresoNiveles
 bool PantallaNiveles::abierto(int nivel) const
 {
     return progreso->desbloqueado(nivel);
@@ -89,10 +86,6 @@ int PantallaNiveles::marcadorEn(const QPoint &punto) const
     return -1;
 }
 
-//======================= Dibujo =======================
-
-//Si no hay imagen de mapa se dibuja un fondo simple (agua, isla y bordes),
-//asi la pantalla funciona aunque todavia no se haya puesto la imagen.
 void PantallaNiveles::dibujarFondo(QPainter &p)
 {
     if (!fondo.isNull()) {
@@ -104,12 +97,11 @@ void PantallaNiveles::dibujarFondo(QPainter &p)
     p.setBrush(QColor(70, 150, 80));
     p.drawRoundedRect(QRect(40, 130, ANCHO - 80, ALTO - 190), 60, 60);
     p.setBrush(QColor(110, 100, 90));
-    p.drawEllipse(QPoint(centro(0).x(), centro(0).y() + 20), 90, 60);   //montana del nivel 1
+    p.drawEllipse(QPoint(centro(0).x(), centro(0).y() + 20), 90, 60);
     p.setBrush(QColor(30, 60, 40));
-    p.drawEllipse(centro(3), 40, 50);                                   //arboleda del oculto
+    p.drawEllipse(centro(3), 40, 50);
 }
 
-//Linea punteada que une los niveles en orden
 void PantallaNiveles::dibujarCamino(QPainter &p)
 {
     QPen pen(QColor(250, 240, 200), 4, Qt::DashLine);
@@ -117,7 +109,7 @@ void PantallaNiveles::dibujarCamino(QPainter &p)
     for (int i = 0; i < TOTAL_MARCADORES - 1; ++i) {
         bool siguienteVisible = abierto(nivelDe(i + 1));
         if (!siguienteVisible)
-            continue;   //el camino al oculto aparece al desbloquearlo
+            continue;
         p.drawLine(centro(i), centro(i + 1));
     }
 }
@@ -130,19 +122,15 @@ void PantallaNiveles::dibujarMarcador(QPainter &p, int marcador)
     const bool elegido = (marcador == seleccion);
     QPoint c = centro(marcador);
 
-    //circulo: gris si esta cerrado, verde si ya se gano, rojo si no
     QColor relleno = !estaAbierto ? QColor(90, 90, 90) : (ganado ? QColor(60, 170, 70) : QColor(200, 50, 50));
     p.setPen(QPen(elegido ? QColor(248, 208, 56) : Qt::black, elegido ? 5 : 3));
     p.setBrush(relleno);
     const int r = radio(marcador);
     p.drawEllipse(c, r, r);
 
-    //numero o signo dentro del circulo
     QString texto = (nivel == NIVEL_OCULTO) ? QString("?") : QString::number(nivel);
     fuente.dibujarCentrado(p, c.x(), c.y() - fuente.alto(2) / 2, texto, 2);
 
-    //corazon que sube y baja encima del elegido. Si arriba esta el panel
-    //(para no tapar el texto) se pone a la derecha del marcador.
     if (elegido) {
         int x = c.x() - 16;
         int y = c.y() - r - 34 - cuadro * 3;
@@ -154,9 +142,6 @@ void PantallaNiveles::dibujarMarcador(QPainter &p, int marcador)
     }
 }
 
-//Panel de madera oscura con borde dorado que tapa la franja gris del mapa.
-//Tiene forma de L para que la arboleda (nivel oculto) se siga viendo.
-//Adentro va el titulo, el nivel elegido y como se juega.
 void PantallaNiveles::dibujarPanel(QPainter &p)
 {
     QPainterPath forma;
@@ -170,7 +155,6 @@ void PantallaNiveles::dibujarPanel(QPainter &p)
 
     p.setRenderHint(QPainter::Antialiasing, false);
     p.fillPath(forma, QColor(34, 24, 16));
-    //borde: linea negra y encima la dorada, como los marcos del juego
     p.setBrush(Qt::NoBrush);
     p.setPen(QPen(Qt::black, 6));
     p.drawPath(forma);
@@ -180,7 +164,6 @@ void PantallaNiveles::dibujarPanel(QPainter &p)
     const int centroX = (ARBOLEDA_ANCHO + PANEL_DERECHA) / 2;
     fuenteOro.dibujarCentrado(p, centroX, 8, "MODO HISTORIA", 2);
 
-    //nivel elegido (o como desbloquearlo)
     const int nivel = nivelDe(seleccion);
     QString linea1;
     QString linea2;
@@ -196,7 +179,6 @@ void PantallaNiveles::dibujarPanel(QPainter &p)
                                                    : QString("Enter para jugar - Esc para volver");
         linea2 = aviso.isEmpty() ? ayuda : aviso;
     }
-    //si el nombre no cabe en grande se escribe en chico
     const int anchoUtil = PANEL_DERECHA - ARBOLEDA_ANCHO - 16;
     int escala = (fuente.ancho(linea1, 2) <= anchoUtil) ? 2 : 1;
     fuente.dibujarCentrado(p, centroX, 46 + (escala == 1 ? 8 : 0), linea1, escala);
@@ -211,15 +193,11 @@ void PantallaNiveles::paintEvent(QPaintEvent *)
     dibujarFondo(p);
     dibujarCamino(p);
     dibujarPanel(p);
-    //los marcadores van encima del panel (el corazon del elegido puede subir hasta el)
     p.setRenderHint(QPainter::Antialiasing, true);
     for (int i = 0; i < TOTAL_MARCADORES; ++i)
         dibujarMarcador(p, i);
-    //[cambio] boton volver al menu (arriba a la izquierda, sobre el panel)
     dibujarIconoBoton(p, IconoBoton::Volver, rectVolver(), hojaFuentes, fuenteOro);
 }
-
-//======================= Controles =======================
 
 void PantallaNiveles::keyPressEvent(QKeyEvent *event)
 {
@@ -267,7 +245,7 @@ void PantallaNiveles::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() != Qt::LeftButton)
         return;
-    if (rectVolver().contains(event->position().toPoint())) {   //[cambio]
+    if (rectVolver().contains(event->position().toPoint())) {
         emit volver();
         return;
     }
@@ -287,7 +265,6 @@ void PantallaNiveles::elegir(int marcador)
     emit nivelElegido(nivel);
 }
 
-//Cerrar con la X no cierra el programa: vuelve al menu
 void PantallaNiveles::closeEvent(QCloseEvent *event)
 {
     event->ignore();
@@ -306,7 +283,6 @@ void PantallaNiveles::mostrarAviso(const QString &texto)
     });
 }
 
-//[cambio] mas chico que en las otras pantallas para no tapar el texto del panel
 QRect PantallaNiveles::rectVolver()
 {
     return QRect(6, 6, 38, 38);

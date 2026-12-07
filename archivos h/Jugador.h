@@ -1,10 +1,12 @@
+//Jugador: la ficha del personaje (vidas, rupias, bombas, alcance, velocidad, inmunidad).
+//Funciones: reiniciar, prepararNivel, actualizar(dt) para la inmunidad, perderVidas, recogerObjeto,
+//puedeColocarBomba y estado()/restaurar() para pasar los datos a un EstadoJugador.
+//Estructura: solo datos y reglas, sin posicion, sin Qt y sin dibujar; limites en constantes privadas.
+//Relacion: JuegoEngine es dueno de un Jugador; PanelInfo y VistaJuego lo leen; Archivos guarda
+//su EstadoJugador dentro de la partida guardada.
 #ifndef JUGADOR_H
 #define JUGADOR_H
 #include "Tipos.h"
-
-//Explicacion: Esta clase se encarga del manejo de datos
-//y habilidades del jugador.
-
 
 class Jugador{
 public:
@@ -39,8 +41,6 @@ public:
     int nivelVelocidad()const;
 
 private:
-    //cnstantes con las que se controlaran los valores
-    //y alcances de los powerUps
 
     static constexpr int VIDAS_INICIALES = 3;
     static constexpr int VIDAS_MAXIMAS = VIDAS_INICIALES;
@@ -53,7 +53,6 @@ private:
     static constexpr double INCREMENTO_VELOCIDAD = 1.0;
     static constexpr double TIEMPO_INMUNIDAD = 2.0;
 
-
     int m_vidas;
     int m_monedas;
     int m_bombasMaximas;
@@ -61,7 +60,6 @@ private:
     double m_velocidad;
     double m_tiempoInvulnerable;
 
-
 };
 
-#endif // JUGADOR_H
+#endif

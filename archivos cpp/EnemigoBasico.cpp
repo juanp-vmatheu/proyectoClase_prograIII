@@ -1,3 +1,4 @@
+//Implementacion de EnemigoBasico: patrulla al azar.
 #include "EnemigoBasico.h"
 
 namespace {
@@ -5,7 +6,7 @@ constexpr int PUNTOS_BASICO = 100;
 }
 
 EnemigoBasico::EnemigoBasico(Posicion inicio, double rapidez)
-    : Enemigo(inicio, rapidez)   //primero se construye la parte de la clase base
+    : Enemigo(inicio, rapidez)
 {
 }
 
@@ -18,7 +19,6 @@ int EnemigoBasico::puntos() const
 {
     return PUNTOS_BASICO;
 }
-
 
 Direccion EnemigoBasico::decidirDireccion(const MapaBomberman &mapa, Posicion)
 {

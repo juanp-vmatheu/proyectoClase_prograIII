@@ -1,20 +1,13 @@
+//ProgresoNiveles: que niveles de historia estan abiertos y cuales ya se ganaron.
+//Funciones: desbloqueado, superado, registrarVictoria, reiniciar y condicion() (texto para abrirlo).
+//Estructura: arreglo fijo de bool ganados, uno por nivel.
+//Relacion: Aplicacion lo llena desde el PerfilJugador y PantallaNiveles lo lee para dibujar el mapa.
 #ifndef PROGRESONIVELES_H
 #define PROGRESONIVELES_H
 
 #include <QString>
 #include "ConfigNivel.h"
 
-//Explicacion: guarda que niveles ya supero el jugador y decide cuales
-//se pueden elegir en el mapa de niveles. Es solo logica (no dibuja nada):
-//la pantalla del mapa le pregunta y dibuja segun la respuesta.
-//
-//Reglas:
-// - Modo historia: los niveles se abren uno tras otro. El 1 siempre esta
-//   abierto, el 2 se abre al ganar el 1 y el 3 al ganar el 2.
-// - El nivel oculto se abre al superar el nivel 3.
-// - [cambio] El modo reto no pasa por aqui (siempre esta abierto).
-//[cambio] main guarda los niveles ganados en perfil.txt y al abrir el
-//juego se los vuelve a pasar con registrarVictoria().
 class ProgresoNiveles
 {
 public:
@@ -23,14 +16,13 @@ public:
     bool desbloqueado(int nivel) const;
     bool superado(int nivel) const;
     void registrarVictoria(int nivel);
-    void reiniciar();   //lo llama main cuando se gana un nivel
+    void reiniciar();
 
-    //texto para explicar como abrir un nivel cerrado
     static QString condicion(int nivel);
 
 private:
-    static const int TOTAL = NIVEL_OCULTO + 1;   //posiciones 0..4 (0 = tutorial)
+    static const int TOTAL = NIVEL_OCULTO + 1;
     bool ganados[TOTAL];
 };
 
-#endif // PROGRESONIVELES_H
+#endif

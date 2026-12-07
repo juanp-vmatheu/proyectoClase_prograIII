@@ -1,4 +1,4 @@
-//Juan Pablo Valle Matheu - 22611187 - Programacion III - 06/12/2026
+//Implementacion de Tienda: dibujo de articulos y compras.
 #include "Tienda.h"
 
 #include <QCloseEvent>
@@ -11,19 +11,16 @@
 
 static const int ESCALA = 3;
 
-//Datos de cada articulo. El orden es el del enum Articulo.
-//Precios: el primero es para el nivel 1, el segundo para el nivel 2...
 static const QString NOMBRES[4] = { "Saco de bombas", "Vara de fuego",
                                     "Botas de Pegaso", "Manzana" };
 static const QString DESCRIPCIONES[4] = { "Empiezas con una bomba mas",
                                           "Tu llama llega una casilla mas lejos",
                                           "Caminas mas rapido",
                                           "Tecla E en el juego, cura un corazon" };
-//pedazo de la hoja de items (hoja_items.png) de cada articulo
-static const QRect SPRITES[4] = { QRect(96, 97, 16, 15),     //saco con lazo
-                                  QRect(120, 96, 8, 16),     //vara de fuego
-                                  QRect(113, 169, 14, 15),   //botas
-                                  QRect(218, 226, 11, 13) }; //manzana
+static const QRect SPRITES[4] = { QRect(96, 97, 16, 15),
+                                  QRect(120, 96, 8, 16),
+                                  QRect(113, 169, 14, 15),
+                                  QRect(218, 226, 11, 13) };
 static const QRect SPRITE_RUPIA(36, 249, 8, 14);
 
 Tienda::Tienda(PerfilJugador *perfilJugador, QWidget *parent)
@@ -96,15 +93,12 @@ void Tienda::comprar(int articulo)
     }
 }
 
-//======================= Dibujo =======================
-
 void Tienda::dibujarArticulo(QPainter &p, int articulo)
 {
     const QRect &r = rectArticulo[articulo];
     const bool elegido = (articulo == seleccion);
     const int precio = precioDe(articulo);
 
-    //el sprite centrado en un cuadro de 48 x 48
     const QRect &sp = SPRITES[articulo];
     int x = r.left() + 40 + (48 - sp.width() * ESCALA) / 2;
     int y = r.top() + 7 + (48 - sp.height() * ESCALA) / 2;
@@ -117,7 +111,6 @@ void Tienda::dibujarArticulo(QPainter &p, int articulo)
     const FuentePixel &f = elegido ? fuenteOro : fuente;
     f.dibujar(p, r.left() + 100, r.top() + 6, NOMBRES[articulo], 2);
 
-    //cuantos tiene (se escribe "de" porque la fuente no trae "/")
     QString nivel;
     if (articulo == Manzana) {
         nivel = (perfil->manzanas > 0) ? "La llevas contigo" : "No tienes ninguna";
@@ -126,7 +119,6 @@ void Tienda::dibujarArticulo(QPainter &p, int articulo)
     }
     fuenteGris.dibujar(p, r.left() + 100, r.top() + 38, nivel, 1);
 
-    //precio a la derecha con una rupia
     if (precio < 0) {
         fuenteGris.dibujar(p, r.right() - 120, r.top() + 18, articulo == Manzana ? "Lleno" : "Maximo", 2);
     } else {
@@ -142,12 +134,10 @@ void Tienda::paintEvent(QPaintEvent *)
     p.setRenderHint(QPainter::SmoothPixmapTransform, false);
     p.fillRect(rect(), QColor(24, 16, 10));
 
-    //cartel de arriba
     QRect cartel(72, 16, ANCHO - 144, 90);
     dibujarBarra(p, hojaNombre, cartel, ESCALA);
     fuenteOro.dibujarCentrado(p, ANCHO / 2, cartel.top() + 21, "TIENDA", ESCALA);
 
-    //vendedor (2 cuadros que se alternan) y lo que dice
     if (!hojaVendedor.isNull()) {
         dibujarSprite(p, hojaVendedor, QRect(cuadro * 22, 0, 22, 32), 60, 116, ESCALA);
     }
@@ -155,17 +145,14 @@ void Tienda::paintEvent(QPaintEvent *)
     fuente.dibujar(p, 170, 138, "Bienvenido, que", 2);
     fuente.dibujar(p, 170, 170, "vas a llevar?", 2);
 
-    //rupias del jugador
     dibujarSprite(p, hojaItems, SPRITE_RUPIA, 470, 140, ESCALA);
     fuenteOro.dibujar(p, 504, 150, QString::number(perfil->rupias), 2);
 
-    //lista de articulos
     dibujarMarco(p, hojaFuentes, QRect(36, 224, ANCHO - 72, 286), ESCALA);
     for (int i = 0; i < TOTAL_ARTICULOS; ++i) {
         dibujarArticulo(p, i);
     }
 
-    //abajo: aviso o descripcion del elegido y los controles
     if (aviso.isEmpty()) {
         fuente.dibujarCentrado(p, ANCHO / 2, 522, DESCRIPCIONES[seleccion], 2);
     } else {
@@ -173,11 +160,8 @@ void Tienda::paintEvent(QPaintEvent *)
     }
     fuenteGris.dibujarCentrado(p, ANCHO / 2, 562, "Enter compra - Esc vuelve al menu", 2);
 
-    //[cambio] boton volver
     dibujarIconoBoton(p, IconoBoton::Volver, rectBotonVolver(), hojaFuentes, fuenteOro);
 }
-
-//======================= Controles =======================
 
 void Tienda::keyPressEvent(QKeyEvent *event)
 {
@@ -245,7 +229,6 @@ void Tienda::mousePressEvent(QMouseEvent *event)
     }
 }
 
-//Cerrar con la X no cierra el programa: vuelve al menu
 void Tienda::closeEvent(QCloseEvent *event)
 {
     event->ignore();

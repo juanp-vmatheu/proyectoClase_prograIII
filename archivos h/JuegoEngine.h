@@ -1,3 +1,11 @@
+//JuegoEngine: el motor del juego; coordina toda la logica sin dibujar nada.
+//Funciones: cargar niveles, mover al jugador, poner bombas, recoger objetos, tiempo, oleadas,
+//puntaje, estados de la partida, guardarEstado()/continuarPartida() y pausa.
+//Estructura: es dueno de MapaBomberman, Jugador, ColaBombas, ColaEnemigos y del hilo de enemigos
+//(QThread + IAEnemigos); un QRecursiveMutex protege mapa y enemigos; FotoEnemigo* es la copia
+//que lee la vista.
+//Relacion: VentanaJuego lo controla; VistaJuego y PanelInfo lo leen por puntero const y se
+//enteran de los cambios con sus senales.
 #ifndef JUEGOENGINE_H
 #define JUEGOENGINE_H
 
@@ -22,7 +30,6 @@ enum class EstadoPartida {
     GameOver
 };
 
-
 enum class EventoCelda {
     Nada,
     ObjetoRecogido,
@@ -38,7 +45,6 @@ constexpr int PUNTOS_POR_SEGUNDO_RESTANTE = 10;
 
 constexpr double VELOCIDAD_ENEMIGO = 2.0;
 
-
 class JuegoEngine : public QObject
 {
     Q_OBJECT
@@ -47,7 +53,6 @@ public:
     explicit JuegoEngine(QObject *parent = nullptr);
     ~JuegoEngine() override;
 
-
     bool nuevaPartida();
     bool iniciarEnNivel(int numero);
     bool iniciarTutorial();
@@ -55,19 +60,16 @@ public:
     bool reintentarNivel();
     void actualizar(double dt);
 
-
     void setIntencion(Direccion d);
     void colocarBomba();
 
-    //[cambio] tienda: mejoras compradas que se suman al empezar cada partida
     void setMejoras(int bombasExtra, int alcanceExtra, double velocidadExtra);
-    bool curarJugador();   //manzana: +1 vida (false si ya tiene todas)
-
+    bool curarJugador();
 
     const MapaBomberman &mapa() const { return m_mapa; }
     const Jugador &jugador() const { return m_jugador; }
     const Movimiento &movimientoJugador() const { return m_movJugador; }
-    Posicion celdaJugador() const;        //la celda que ocupa (la mas cercana)
+    Posicion celdaJugador() const;
     EstadoPartida estado() const { return m_estado; }
     int nivel() const { return m_nivel; }
     bool esTutorial() const { return m_esTutorial; }
@@ -76,7 +78,7 @@ public:
     int puntaje() const { return m_puntaje; }
     int puntajeDelNivel() const { return m_puntaje - m_puntajeInicioNivel; }
 
-    int tiempoRestante() const;           //segundos enteros, para el panel
+    int tiempoRestante() const;
     double tiempoJugado() const { return m_tiempoJugado; }
     const ResumenPartida &resumen() const { return m_resumen; }
     int cantidadEnemigos() const { return m_cantFoto; }
@@ -87,7 +89,7 @@ public:
     bool guardarEstado(PartidaGuardada &partida) const;
     bool continuarPartida(const PartidaGuardada &partida);
     void setPausa(bool pausa);
-    int oleada() const { return m_oleada; }   //[cambio] modo reto
+    int oleada() const { return m_oleada; }
 
 signals:
     void celdaCambio(int fila, int columna);
@@ -95,7 +97,7 @@ signals:
     void estadoCambio(EstadoPartida estado);
     void portalCerrado();
     void enemigosCambiaron();
-    void oleadaLlego(int numero);   //[cambio] modo reto
+    void oleadaLlego(int numero);
 
 private slots:
     void alMoverseEnemigos();
@@ -107,7 +109,6 @@ private:
     void herirJugador();
     void alHaberLlama(int fila, int columna);
 
-    //Movimiento del jugador
     void moverJugador(double dt);
     bool puedeEntrar(Posicion p) const;
     bool intentarPaso(Direccion d);
@@ -116,13 +117,11 @@ private:
 
     void actualizarTiempo(double dt);
 
-    //[cambio] enemigos
     void crearEnemigos(const ConfigNivel &cfg);
     void soltarElite(int cantidad);
     Posicion celdaParaEnemigo() const;
     void sumarEnemigosEliminados(int puntos, int eliminados);
     void soltarBonus(int fila, int columna);
-    //[cambio] modo reto y tienda
     void actualizarOleadas(double dt);
     void soltarOleada(int cantidad);
     void reiniciarJugador();
@@ -145,7 +144,6 @@ private:
     bool m_tiempoAgotado;
     double m_tiempoJugado;
 
-    //[cambio] mejoras de la tienda y oleadas del modo reto
     int m_bombasExtra;
     int m_alcanceExtra;
     double m_velocidadExtra;
@@ -161,4 +159,4 @@ private:
     int m_capFoto;
 };
 
-#endif // JUEGOENGINE_H
+#endif

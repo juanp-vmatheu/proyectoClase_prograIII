@@ -1,3 +1,4 @@
+//Implementacion de PanelInfo: dibujo del panel de estado y sus botones.
 #include "PanelInfo.h"
 
 #include <QIcon>
@@ -8,8 +9,7 @@
 #include "ConfigNivel.h"
 #include "JuegoEngine.h"
 
-namespace{//SE USA EN VEZ de "static" solo este archivo .cpp puede accder
-//a estas varibales
+namespace{
 const int MARGEN=24;
 const int TAM_BOTON=44;
 const int ESPACIO_SECCION=10;
@@ -19,8 +19,8 @@ const double DURACION_PARPADEO=1.0;
 }
 
 const QRect SPRITE_CORAZON(56, 97, 16, 14);
-const QRect SPRITE_BOMBA(72, 56, 16, 16);        //cortes de los sprites
-const QRect SPRITE_FLAMA(217, 56, 14, 16);      //en las hojas de recursos
+const QRect SPRITE_BOMBA(72, 56, 16, 16);
+const QRect SPRITE_FLAMA(217, 56, 14, 16);
 const QRect SPRITE_VELOCIDAD(185, 168, 15, 16);
 
 PanelInfo::PanelInfo(const JuegoEngine *engine, QWidget *parent):
@@ -36,12 +36,10 @@ PanelInfo::PanelInfo(const JuegoEngine *engine, QWidget *parent):
     setFixedWidth(ANCHO);
     setMinimumHeight(ALTO_MINIMO);
     setFocusPolicy(Qt::NoFocus);
-    //se crean los botones desde que se instancia la clase
     m_botonVolver = crearBotones(IconoBoton::Volver, "Volver al mapa");
     m_botonReiniciar = crearBotones(IconoBoton::Reiniciar, "Reiniciar nivel");
     m_botonSalir = crearBotones(IconoBoton::Salir, "Salir del juego");
 
-    //conexion de las señales emitidas con las funciones que corresponde
     connect(m_botonVolver, &QPushButton::clicked, this, &PanelInfo::volverPresionado);
     connect(m_botonReiniciar, &QPushButton::clicked, this, &PanelInfo::reiniciarPresionado);
     connect(m_botonSalir, &QPushButton::clicked, this, &PanelInfo::salirPresionado);
@@ -63,14 +61,12 @@ QPushButton *PanelInfo::crearBotones(IconoBoton icono, const QString &ayuda)
     return boton;
 }
 
-
 void PanelInfo::alCargarNivel()
 {
     m_vidasAntes = m_engine->jugador().vidas();
     m_parpadeo = 0.0;
     m_indiceParpadeo = -1;
     m_aviso.clear();
-    //-1 fuerza que el proximo actualizar() repinte todo
     m_puntaje = m_segJugados = m_segRestantes = -1;
     m_bombas = m_alcance = m_velocidad = -1;
     update();
@@ -80,7 +76,6 @@ void PanelInfo::actualizar(double dt)
 {
     const Jugador &j = m_engine->jugador();
     bool cambio = false;
-
 
     if (j.vidas() != m_vidasAntes) {
         const bool gano = j.vidas() > m_vidasAntes;
@@ -95,7 +90,6 @@ void PanelInfo::actualizar(double dt)
             m_parpadeo = 0.0;
         cambio = true;
     }
-
 
     const int puntaje = m_engine->puntaje();
     const int segJugados = static_cast<int>(m_engine->tiempoJugado());
@@ -205,8 +199,6 @@ int PanelInfo::dibujarPowerUps(QPainter &p, int y) const
     return y + ESPACIO_SECCION;
 }
 
-
-
 int PanelInfo::dibujarTiempo(QPainter &p, int y) const
 {
     const int centro = width() / 2;
@@ -216,7 +208,6 @@ int PanelInfo::dibujarTiempo(QPainter &p, int y) const
     dibujarReloj(p, centro, y, static_cast<int>(m_engine->tiempoJugado()),
                  m_oro, QColor(248, 208, 56), 2);
     y += m_oro.alto(2) + 2;
-
 
     const int restante = m_engine->tiempoRestante();
     if (restante > 0) {

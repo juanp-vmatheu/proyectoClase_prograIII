@@ -1,3 +1,4 @@
+//Implementacion de Jugador: vidas, mejoras e inmunidad.
 #include "Jugador.h"
 
 Jugador::Jugador(){
@@ -15,13 +16,8 @@ void Jugador::reiniciar(){
 
 void Jugador::prepararNivel(){
     m_tiempoInvulnerable=0.0;
-    //Bella: esto see usa porque al pasar de nivel en el modo
-    //de avance continuo se conservan los powerups obtenidos
-    //pero la inmunidad se reinicia
 }
 
-//Se llama en cada tick del juego con los segundos que pasaron
-//desde el tick anterior. Solo descuenta el tiempo de inmunidad.
 void Jugador::actualizar(double tiempoPasado){
     if(m_tiempoInvulnerable>0.0){
         m_tiempoInvulnerable-=tiempoPasado;
@@ -31,8 +27,6 @@ void Jugador::actualizar(double tiempoPasado){
     }
 }
 
-//Devuelve true si el golpe si le quito una vida.
-//Si esta invulnerable o ya esta muerto no pasa nada.
 bool Jugador::perderVidas(){
     if(esInvulnerable() || !estaVivo()){
         return false;
@@ -54,8 +48,6 @@ bool Jugador::puedeColocarBomba(int bombasPuestas) const{
     return estaVivo() && bombasPuestas<m_bombasMaximas;
 }
 
-//Aplica el efecto del objeto que se recogio en el mapa.
-//Cada powerUp tiene un tope para que no crezca sin limite.
 void Jugador::recogerObjeto(Contenido c){
     switch(c){
     case Contenido::PowerUpFlama:
@@ -74,7 +66,6 @@ void Jugador::recogerObjeto(Contenido c){
             m_velocidad=VELOCIDAD_TOPE;
         }
         break;
-    //[cambio] cada moneda suma su valor: verde 1, azul 5, roja 20
     case Contenido::MonedaVerde:
     case Contenido::MonedaAzul:
     case Contenido::MonedaRoja:
@@ -82,7 +73,6 @@ void Jugador::recogerObjeto(Contenido c){
         break;
     case Contenido::Portal:
     case Contenido::Nada:
-        //el portal lo maneja el motor del juego (pasar de nivel)
         break;
     }
 }
@@ -113,7 +103,6 @@ int Jugador::nivelVelocidad() const
     return 1 + static_cast<int>((m_velocidad - VELOCIDAD_INICIAL) / INCREMENTO_VELOCIDAD + 0.5);
 }
 
-//Guarda los datos del jugador para pasarlos al siguiente nivel
 EstadoJugador Jugador::estado() const{
     EstadoJugador e;
     e.vidas=m_vidas;
@@ -124,7 +113,6 @@ EstadoJugador Jugador::estado() const{
     return e;
 }
 
-//Carga un estado guardado, respetando los maximos
 void Jugador::restaurar(const EstadoJugador& e){
     m_vidas=e.vidas;
     if(m_vidas>VIDAS_MAXIMAS){

@@ -1,3 +1,9 @@
+//ConfigNivel: datos de cada nivel (tamano, terreno, enemigos, tiempo y oleadas).
+//Funciones: obtenerConfigNivel(n) devuelve la configuracion del nivel n (0 tutorial, 1 a 3 historia,
+//4 oculto, 5 reto).
+//Estructura: struct ConfigNivel con solo datos y las constantes TOTAL_NIVELES, NIVEL_TUTORIAL,
+//NIVEL_OCULTO y NIVEL_RETO.
+//Relacion: JuegoEngine la lee al cargar un nivel; MapaBomberman solo recibe sus ParametrosTerreno.
 #ifndef CONFIGNIVEL_H
 #define CONFIGNIVEL_H
 #include <string>
@@ -5,15 +11,9 @@
 
 using namespace std;
 
-//eestructura encargada de guardar las configuraciones de los
-//distintos niiveles. Esta informacion se envia a
-//Mapatemporal
-
 constexpr int TOTAL_NIVELES=3;
 constexpr int NIVEL_TUTORIAL = 0;
-//[cambio] (mapa de niveles) nivel extra que se abre al superar el nivel 3
 constexpr int NIVEL_OCULTO = 4;
-//[cambio] modo reto: un solo nivel grande y dificil (no esta en el mapa)
 constexpr int NIVEL_RETO = 5;
 struct ConfigNivel{
     int numero=0;
@@ -27,18 +27,15 @@ struct ConfigNivel{
     int enemigosEspectrales = 0;
     double factorVelocidadEnemigos = 1.0;
 
-
     int tiempoLimite = 0;
     int eliteAlAgotarTiempo = 0;
     bool enemigosSueltanBonus = false;
 
-    //[cambio] modo reto: cada "segundosOleada" llegan mas enemigos (0 = nunca)
     int segundosOleada = 0;
     int enemigosPorOleada = 0;
-
 
 };
 
 ConfigNivel obtenerConfigNivel(int numero);
 
-#endif // CONFIGNIVEL_H
+#endif

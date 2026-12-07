@@ -1,3 +1,4 @@
+//Implementacion de Graficos: dibujo de sprites, marcos, barras y botones.
 #include "Graficos.h"
 
 #include <QFontDatabase>
@@ -38,12 +39,10 @@ void dibujarSprite(QPainter &p, const QPixmap &hoja, const QRect &origen,
     p.drawPixmap(destino, hoja, origen);
 }
 
-//El marco se arma con 9 pedazos de 8x8: 4 esquinas, 4 bordes y el centro negro.
-//Las coordenadas son del marco dorado que esta abajo en la hoja de fuentes.
 void dibujarMarco(QPainter &p, const QPixmap &hojaFuentes, const QRect &d, int escala)
 {
-    const int t = 8;          //tamano de cada pedazo en la hoja
-    const int T = t * escala; //tamano ya escalado
+    const int t = 8;
+    const int T = t * escala;
 
     p.fillRect(d.adjusted(T / 2, T / 2, -T / 2, -T / 2), Qt::black);
     if (hojaFuentes.isNull()) {
@@ -55,7 +54,6 @@ void dibujarMarco(QPainter &p, const QPixmap &hojaFuentes, const QRect &d, int e
     const int izq = 1, der = 183, arr = 150, aba = 204;
     const int bordeX = 16, bordeY = 170;
 
-    //bordes de arriba y abajo
     for (int x = d.left() + T; x < d.right() - T + 1; x += T) {
         int ancho = qMin(T, d.right() - T + 1 - x);
         p.drawPixmap(QRect(x, d.top(), ancho, T), hojaFuentes,
@@ -63,7 +61,6 @@ void dibujarMarco(QPainter &p, const QPixmap &hojaFuentes, const QRect &d, int e
         p.drawPixmap(QRect(x, d.bottom() - T + 1, ancho, T), hojaFuentes,
                      QRect(bordeX, aba, ancho / escala, t));
     }
-    //bordes de los lados
     for (int y = d.top() + T; y < d.bottom() - T + 1; y += T) {
         int alto = qMin(T, d.bottom() - T + 1 - y);
         p.drawPixmap(QRect(d.left(), y, T, alto), hojaFuentes,
@@ -71,7 +68,6 @@ void dibujarMarco(QPainter &p, const QPixmap &hojaFuentes, const QRect &d, int e
         p.drawPixmap(QRect(d.right() - T + 1, y, T, alto), hojaFuentes,
                      QRect(der, bordeY, t, alto / escala));
     }
-    //esquinas
     p.drawPixmap(QRect(d.left(), d.top(), T, T), hojaFuentes, QRect(izq, arr, t, t));
     p.drawPixmap(QRect(d.right() - T + 1, d.top(), T, T), hojaFuentes, QRect(der, arr, t, t));
     p.drawPixmap(QRect(d.left(), d.bottom() - T + 1, T, T), hojaFuentes, QRect(izq, aba, t, t));
@@ -79,8 +75,6 @@ void dibujarMarco(QPainter &p, const QPixmap &hojaFuentes, const QRect &d, int e
                  QRect(der, aba, t, t));
 }
 
-//La barra mide 30 px de alto en la hoja: tapa izquierda, centro que se repite
-//y tapa derecha.
 void dibujarBarra(QPainter &p, const QPixmap &hojaNombre, const QRect &d, int escala)
 {
     if (hojaNombre.isNull()) {
@@ -126,7 +120,6 @@ QRect rectBotonAyuda(int anchoVentana)
     return QRect(anchoVentana - TAM_BOTON_AYUDA - 12, 12, TAM_BOTON_AYUDA, TAM_BOTON_AYUDA);
 }
 
-//[cambio]
 QRect rectBotonVolver()
 {
     return QRect(12, 12, TAM_BOTON_VOLVER, TAM_BOTON_VOLVER);
@@ -151,8 +144,6 @@ QPixmap cargarPropio(const QString &nombre, int tam, const QColor &marcador)
         p.fillRect(tam / 8, tam / 8, tam * 3 / 4, tam * 3 / 4, marcador);
         return celda;
     }
-    //el color de la esquina de arriba a la izquierda se toma como fondo
-    //y se vuelve transparente (si la imagen ya tiene fondo transparente no cambia nada)
     QColor fondo = original.pixelColor(0, 0);
     QPixmap imagen = (fondo.alpha() == 255) ? cargarHoja(":/propios/" + nombre + ".png", fondo)
                                             : QPixmap::fromImage(original);
@@ -169,7 +160,7 @@ QPixmap cargarHojaPropia(const QString &nombre)
     }
     QColor fondo = original.pixelColor(0, 0);
     if (fondo.alpha() < 255) {
-        return QPixmap::fromImage(original);   //ya trae fondo transparente
+        return QPixmap::fromImage(original);
     }
 
     bool fondoMagenta = fondo.red() > 200 && fondo.blue() > 200 && fondo.green() < 60;
@@ -202,9 +193,8 @@ QPixmap cuadroEnCelda(const QPixmap &hoja, const QRect &origen, int tam, bool es
     }
     QImage cuadro = hoja.copy(origen).toImage();
     if (espejo) {
-        cuadro = cuadro.flipped(Qt::Horizontal);   //mismo dibujo viendo al otro lado
+        cuadro = cuadro.flipped(Qt::Horizontal);
     }
-    //se escala por el alto para que todos los cuadros queden del mismo tamano
     int alto = tam;
     int ancho = origen.width() * tam / origen.height();
     if (ancho > tam) {
@@ -212,7 +202,6 @@ QPixmap cuadroEnCelda(const QPixmap &hoja, const QRect &origen, int tam, bool es
         alto = origen.height() * tam / origen.width();
     }
     QImage escalado = cuadro.scaled(ancho, alto, Qt::IgnoreAspectRatio, Qt::FastTransformation);
-    //centrado a lo ancho y con los pies abajo de la celda
     p.drawImage((tam - ancho) / 2, tam - alto, escalado);
     return celda;
 }

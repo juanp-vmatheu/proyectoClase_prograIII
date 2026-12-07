@@ -1,3 +1,4 @@
+//Implementacion de IAEnemigos: reloj del hilo secundario que mueve a los enemigos.
 #include "IAEnemigos.h"
 
 #include <QTimer>

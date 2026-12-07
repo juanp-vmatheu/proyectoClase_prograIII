@@ -1,8 +1,9 @@
+//PanelInfo: panel izquierdo de la partida (nivel, vidas, rupias, tiempo, puntaje y avisos).
+//Funciones: dibuja los datos y tiene los botones volver, reiniciar y salir.
+//Estructura: QWidget pintado a mano con tres QPushButton.
+//Relacion: lee JuegoEngine por puntero const; VentanaJuego conecta sus senales.
 #ifndef PANELINFO_H
 #define PANELINFO_H
-// esta clase es la que contiene la informacion
-//d la partidad y del jugador durante una partida
-//aparece: vidas, puntaje, timepo, powers ups
 #include <QPainter>
 #include <QString>
 #include <QWidget>
@@ -24,10 +25,8 @@ public:
      void setAviso(const QString &texto);
     void setReiniciarActivo(bool activo);
 
-    signals:// anuncia que ocurrio, y no necesita saber
-    //que otros componentes deben conocer la informaion
-    void volverPresionado(); //es una señal que se emite para avisar que el boton
-        //de volver esta presionado
+    signals:
+    void volverPresionado();
     void reiniciarPresionado();
     void salirPresionado();
 protected:
@@ -45,26 +44,21 @@ private:
 
     void dibujarReloj(QPainter &p, int centroX, int y, int segundos,
                       const FuentePixel &fuente, const QColor &color, int escala) const;
-    const JuegoEngine *m_engine; //consultamos a la logica del jeugo como van los
-    //resulatdos para tener datos actualizados
+    const JuegoEngine *m_engine;
     FuentePixel m_blanca;
     FuentePixel m_oro;
     FuentePixel m_roja;
     QPixmap m_hojaFuentes;
     QPixmap m_hojaItems;
-    //objetos QPushButton para botones presionables
     QPushButton *m_botonVolver;
     QPushButton *m_botonReiniciar;
     QPushButton *m_botonSalir;
     QString m_aviso;
 
-    //variables para controlar el parpedeo de los corazones
-    //y darle realismo al jeugo credo xd
     int m_vidasAntes = 0;
     int m_indiceParpadeo = -1;
     double m_parpadeo = 0.0;
 
-    //varaibles que se actuializan al haber cambios en la partida:
     int m_puntaje = -1;
     int m_segJugados = -1;
     int m_segRestantes = -1;
@@ -73,4 +67,4 @@ private:
     int m_velocidad = -1;
 
 };
-#endif // PANELINFO_H
+#endif

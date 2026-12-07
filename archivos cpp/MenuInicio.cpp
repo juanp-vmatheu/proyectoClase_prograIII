@@ -1,3 +1,4 @@
+//Implementacion de MenuInicio: dibujo y manejo del menu principal.
 #include "MenuInicio.h"
 
 #include <QCloseEvent>
@@ -10,7 +11,7 @@
 #include "Graficos.h"
 #include "VentanaInstrucciones.h"
 
-static const int ESCALA = 3;//los sprites se ven 3 veces mas grandes
+static const int ESCALA = 3;
 
 MenuInicio::MenuInicio(QWidget *parent)
     : QWidget(parent),
@@ -24,7 +25,6 @@ MenuInicio::MenuInicio(QWidget *parent)
     m_hojaLink = cargarHoja(":/sprites/zelda/link.png", QColor(0, 128, 128), QColor(0, 64, 64));
     m_hojaBombas = cargarHoja(":/sprites/zelda/bombas.png", QColor(255, 192, 255));
 
-    //zona de cada opcion (sirve para dibujar y para el mouse)
     for (int i = 0; i < TOTAL_OPCIONES; ++i) {
         m_rectOpcion[i] = QRect(186, 206 + i * 40, 252, 38);
     }
@@ -47,13 +47,11 @@ void MenuInicio::paintEvent(QPaintEvent *)
     QPainter p(this);
     p.setRenderHint(QPainter::SmoothPixmapTransform, false);
 
-    //fondo: el lago con el castillo de la pantalla de titulo
     if (!m_hojaTitulo.isNull()) {
         p.drawPixmap(rect(), m_hojaTitulo, QRect(59, 400, 170, 144));
     } else {
         p.fillRect(rect(), QColor(96, 128, 200));
     }
-
 
     QRect cartel(72, 28, ANCHO - 144, 90);
     dibujarBarra(p, m_hojaNombre, cartel, ESCALA);
@@ -62,11 +60,9 @@ void MenuInicio::paintEvent(QPaintEvent *)
     if (!m_jugador.isEmpty())
         m_fuenteOro.dibujarCentrado(p, ANCHO / 2, 160, "Hola, " + m_jugador, 2);
 
-    //Link y una bomba a los lados del menu
     dibujarSprite(p, m_hojaLink, QRect(1, 3, 16, 24), 72, 300, ESCALA);
     dibujarSprite(p, m_hojaBombas, QRect(2, 34, 16, 16), ANCHO - 72 - 48, 324, ESCALA);
 
-    //cuadro con las opciones
     dibujarMarco(p, m_hojaFuentes, QRect(162, 188, 300, 312), ESCALA);
 
     const QString textos[TOTAL_OPCIONES] = { "Modo historia", "Modo reto", "Tienda",
@@ -76,7 +72,6 @@ void MenuInicio::paintEvent(QPaintEvent *)
         const FuentePixel &f = (i == m_opcion) ? m_fuenteOro : m_fuente;
         f.dibujar(p, r.left() + 52, r.top() + 6, textos[i], 2);
         if (i == m_opcion) {
-            //corazon que sube y baja al lado de la opcion elegida
             dibujarSprite(p, m_hojaFuentes, QRect(56, 97, 16, 14),
                           r.left() + 6, r.top() + 8 - m_cuadro * 3, 2);
         }
@@ -181,7 +176,6 @@ void MenuInicio::activar(int opcion)
     }
 }
 
-//Cerrar el menu cierra todo el programa
 void MenuInicio::closeEvent(QCloseEvent *event)
 {
     event->accept();
@@ -194,7 +188,6 @@ void MenuInicio::abrirAyuda()
     ayuda.exec();
 }
 
-//El aviso se borra solo a los 2 segundos
 void MenuInicio::mostrarAviso(const QString &texto)
 {
     m_aviso = texto;

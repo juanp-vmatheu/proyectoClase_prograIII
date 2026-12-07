@@ -1,8 +1,12 @@
+//Movimiento.h: movimiento de celda a celda, igual para el jugador y los enemigos.
+//Funciones: deltaFila/deltaColumna, opuesta, vecina, mismaCelda, celdaOcupada y fila/columnaExacta
+//(posicion con decimales para dibujar el paso a medias).
+//Estructura: enum Direccion y struct Movimiento (celda, paso, orientacion, progreso de 0 a 1).
+//Relacion: lo usan JuegoEngine (jugador), Enemigo (enemigos) y VistaJuego (dibujar en su lugar).
 #ifndef MOVIMIENTO_H
 #define MOVIMIENTO_H
 
 #include "Tipos.h"
-
 
 enum class Direccion { Ninguna, Arriba, Abajo, Izquierda, Derecha };
 
@@ -26,7 +30,6 @@ constexpr bool mismaCelda(Posicion a, Posicion b) {
     return a.filas == b.filas && a.columnas == b.columnas;
 }
 
-
 struct Movimiento {
     Posicion celda = { 0, 0 };
     Direccion paso = Direccion::Ninguna;
@@ -34,18 +37,14 @@ struct Movimiento {
     double progreso = 0.0;
 };
 
-
-
 inline bool enMovimiento(const Movimiento &m) {
     return m.paso != Direccion::Ninguna; }
 
 inline Posicion destino(const Movimiento &m) {
     return vecina(m.celda, m.paso); }
 
-
 inline Posicion celdaOcupada(const Movimiento &m) {
     return (enMovimiento(m) && m.progreso >= 0.5) ? destino(m) : m.celda; }
-
 
 inline double filaExacta(const Movimiento &m) {
     return m.celda.filas + deltaFila(m.paso) * m.progreso; }

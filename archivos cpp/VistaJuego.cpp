@@ -1,3 +1,4 @@
+//Implementacion de VistaJuego: sprites, escena, camara y teclado.
 #include "VistaJuego.h"
 
 #include <QBitmap>
@@ -19,7 +20,9 @@ VistaJuego::VistaJuego(QWidget *parent)
     : QGraphicsView(parent),
     m_escena(new QGraphicsScene(this))
 {
+    m_escena->setItemIndexMethod(QGraphicsScene::NoIndex);
     setScene(m_escena);
+    setOptimizationFlag(QGraphicsView::DontSavePainterState, true);
     setBackgroundBrush(QColor(30, 30, 30));
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -37,7 +40,6 @@ VistaJuego::~VistaJuego()
 
 void VistaJuego::liberarItems()
 {
-    //[cambio] arreglo de enemigos (los items los borra la escena)
     delete[] itemsEnemigo;
     itemsEnemigo = nullptr;
     capacidadEnemigos = 0;
@@ -66,9 +68,6 @@ QColor VistaJuego::colorDe(const CeldaMapa &celda)
     return QColor(60, 140, 70);
 }
 
-
-//Recorta un pedazo de la hoja y lo escala al tamano de la celda.
-//Se usa FastTransformation para que el pixel art no se vea borroso.
 QPixmap VistaJuego::recortar(const QPixmap &hoja, int x, int y, int ancho, int alto,
                              const QColor &respaldo)
 {
@@ -80,7 +79,6 @@ QPixmap VistaJuego::recortar(const QPixmap &hoja, int x, int y, int ancho, int a
     return hoja.copy(x, y, ancho, alto)
         .scaled(TAM_CELDA, TAM_CELDA, Qt::IgnoreAspectRatio, Qt::FastTransformation);
 }
-
 
 QPixmap VistaJuego::recortarCentrado(const QPixmap &hoja, int x, int y, int ancho, int alto,
                                      const QColor &respaldo)
@@ -126,38 +124,27 @@ void VistaJuego::cargarSprites()
     m_spBomba      = recortar(bombas, 2, 34, 16, 16, QColor(20, 20, 20));
     m_spLlama      = recortar(bombas, 177, 24, 32, 32, QColor(250, 160, 30));
 
-    //Objetos (hoja items.png): recortarCentrado
-    //                                       hoja     x    y  ancho alto  color si falla
-    m_spMejorFlama     = recortarCentrado(objetos, 217,  56, 14, 16, QColor(230, 60, 60));   //bomba roja
-    m_spMejorBomba     = recortarCentrado(objetos,  72,  56, 16, 16, QColor(70, 70, 230));   //grupo de bombas
-    m_spMejorVelocidad = recortarCentrado(objetos, 185, 168, 15, 16, QColor(60, 200, 230));  //aletas
-    m_spPortal         = recortarCentrado(objetos, 159, 193, 10, 14, QColor(150, 60, 200));  //cristal
+    m_spMejorFlama     = recortarCentrado(objetos, 217,  56, 14, 16, QColor(230, 60, 60));
+    m_spMejorBomba     = recortarCentrado(objetos,  72,  56, 16, 16, QColor(70, 70, 230));
+    m_spMejorVelocidad = recortarCentrado(objetos, 185, 168, 15, 16, QColor(60, 200, 230));
+    m_spPortal         = recortarCentrado(objetos, 159, 193, 10, 14, QColor(150, 60, 200));
 
-    //sprites propios (assets/propios): si falta el archivo sale el color
-    //[cambio] una moneda por color (si falta el archivo sale un cuadro de ese color)
     m_spMonedaVerde = cargarPropio("moneda_verde", TAM_CELDA, QColor(60, 190, 70));
     m_spMonedaAzul = cargarPropio("moneda_azul", TAM_CELDA, QColor(60, 110, 230));
     m_spMonedaRoja = cargarPropio("moneda_roja", TAM_CELDA, QColor(220, 50, 50));
     const QColor marcaEnemigo[TOTAL_ENEMIGOS] = { QColor(230, 230, 230), QColor(230, 140, 40),
                                                   QColor(200, 60, 60) };
-    //[cambio] Las hojas enemigo1-3.png traen al enemigo viendo hacia abajo,
-    //hacia arriba y de lado, con 2 cuadros de caminata cada uno. Aqui se
-    //recorta cada cuadro (x, ancho); el alto y la "y" son iguales en toda la fila.
-    //El lado derecho es el mismo dibujo del lado izquierdo volteado.
     struct HojaEnemigo {
         int y;
         int alto;
         int abajoX[2], abajoAncho[2];
         int arribaX[2], arribaAncho[2];
         int ladoX[2], ladoAncho[2];
-        bool ladoMiraDerecha;   //hacia donde ve el dibujo de lado en la hoja
+        bool ladoMiraDerecha;
     };
     const HojaEnemigo hojas[TOTAL_ENEMIGOS] = {
-        //enemigo1: fila "Moving" (abajo, abajo, lado, lado, arriba, arriba)
         { 78, 26, {8, 29}, {16, 16}, {88, 110}, {16, 16}, {51, 68}, {12, 14}, true },
-        //enemigo2: fila de arriba (4 de frente, 3 de lado, 4 de espaldas)
         { 1, 27, {10, 39}, {22, 22}, {194, 221}, {22, 22}, {127, 149}, {15, 15}, true },
-        //enemigo3: fila de arriba (4 de frente, 3 de lado, 4 de espaldas)
         { 9, 28, {8, 35}, {23, 23}, {194, 220}, {23, 23}, {121, 144}, {17, 17}, true }
     };
     for (int i = 0; i < TOTAL_ENEMIGOS; ++i) {
@@ -175,14 +162,12 @@ void VistaJuego::cargarSprites()
     }
 }
 
-
 void VistaJuego::cargarSpritesLink()
 {
     QPixmap hoja(":/sprites/zelda/link.png");
     const int escala = TAM_CELDA / 16;
 
     if (hoja.isNull()) {
-        //respaldo: cuadro blanco en caso de que no carge png
         QPixmap p(TAM_CELDA, TAM_CELDA + 2 * escala * 4);
         p.fill(QColor(240, 240, 240));
         for (int d = 0; d < 4; ++d)
@@ -190,7 +175,6 @@ void VistaJuego::cargarSpritesLink()
                 m_spLink[d][i] = p;
         return;
     }
-
 
     QImage img = hoja.toImage().convertToFormat(QImage::Format_ARGB32);
     const QRgb fondo1 = qRgb(0, 128, 128);
@@ -203,7 +187,6 @@ void VistaJuego::cargarSpritesLink()
                 fila[x] = qRgba(0, 0, 0, 0);
         }
     }
-
 
     const int xFrente[CUADROS_LINK] = { 1, 19, 36, 53, 70, 87, 104, 121 };
     const int xLado[CUADROS_LINK]   = { 1, 20, 38, 55, 73, 91, 109, 126 };
@@ -224,7 +207,6 @@ void VistaJuego::cargarSpritesLink()
     }
 }
 
-//Devuelve el sprite del suelo o bloque segun el tipo de celda
 const QPixmap &VistaJuego::spriteDe(const CeldaMapa &celda) const
 {
     switch (celda.tipo) {
@@ -241,7 +223,6 @@ const QPixmap &VistaJuego::spriteDe(const CeldaMapa &celda) const
     return m_spPasto;
 }
 
-
 const QPixmap *VistaJuego::spriteEncimaDe(const CeldaMapa &celda) const
 {
     if (celda.enLlamas)
@@ -255,14 +236,13 @@ const QPixmap *VistaJuego::spriteEncimaDe(const CeldaMapa &celda) const
     case Contenido::PowerUpFlama:     return &m_spMejorFlama;
     case Contenido::PowerUpBomba:     return &m_spMejorBomba;
     case Contenido::PowerUpVelocidad: return &m_spMejorVelocidad;
-    case Contenido::MonedaVerde:      return &m_spMonedaVerde;   //[cambio]
+    case Contenido::MonedaVerde:      return &m_spMonedaVerde;
     case Contenido::MonedaAzul:       return &m_spMonedaAzul;
     case Contenido::MonedaRoja:       return &m_spMonedaRoja;
     case Contenido::Nada:             break;
     }
     return nullptr;
 }
-
 
 void VistaJuego::cargar(const JuegoEngine *engine)
 {
@@ -281,7 +261,7 @@ void VistaJuego::cargar(const JuegoEngine *engine)
 
     m_items = new QGraphicsPixmapItem **[m_filas];
     m_encima = new QGraphicsPixmapItem **[m_filas];
-    m_portalAbierto = false;               //antes de dibujar las celdas del nivel nuevo
+    m_portalAbierto = false;
     for (int f = 0; f < m_filas; ++f) {
         m_items[f] = new QGraphicsPixmapItem *[m_columnas];
         m_encima[f] = new QGraphicsPixmapItem *[m_columnas];
@@ -306,7 +286,6 @@ void VistaJuego::cargar(const JuegoEngine *engine)
     m_teclaActual = Direccion::Ninguna;
     sincronizar(0.0);
 
-    //[cambio] la ventana mide como mucho FILAS_VISIBLES x COLUMNAS_VISIBLES
     const int filasVista = (m_filas < FILAS_VISIBLES) ? m_filas : FILAS_VISIBLES;
     const int columnasVista = (m_columnas < COLUMNAS_VISIBLES) ? m_columnas : COLUMNAS_VISIBLES;
     setFixedSize(aPixel(columnasVista) + 2 * frameWidth(),
@@ -314,7 +293,6 @@ void VistaJuego::cargar(const JuegoEngine *engine)
     moverCamara();
     setFocus();
 }
-
 
 void VistaJuego::sincronizar(double dt)
 {
@@ -331,9 +309,8 @@ void VistaJuego::sincronizar(double dt)
     m_jugador->setPos(aPixelExacto(columnaExacta(m)), aPixelExacto(filaExacta(m)));
     m_jugador->setVisible(m_engine->jugador().estaVivo());
 
-    sincronizarEnemigos();   //[cambio]
-    moverCamara();           //[cambio]
-
+    sincronizarEnemigos();
+    moverCamara();
 
     setPortalAbierto(m_engine->portalAbierto());
 }
@@ -344,7 +321,7 @@ void VistaJuego::actualizarSpriteJugador()
         return;
     const Movimiento &m = m_engine->movimientoJugador();
 
-    int dir = 1; //abajo
+    int dir = 1;
     switch (m.orientacion) {
     case Direccion::Arriba:    dir = 0; break;
     case Direccion::Abajo:     dir = 1; break;
@@ -363,11 +340,6 @@ void VistaJuego::actualizarSpriteJugador()
     m_jugador->setOffset((TAM_CELDA - sp.width()) / 2, TAM_CELDA - sp.height());
 }
 
-//Enemigo de cada nivel (1, 2 o 3).
-//[cambio] se llama con el TipoEnemigo: Basico=1 (nivel 1), Perseguidor=2
-//(nivel 2), Espectral=3 (nivel 3). Asi en el nivel 3 y en el oculto, que
-//mezclan tipos, cada enemigo se ve con el sprite de su clase.
-//[cambio] tambien recibe hacia donde mira y el cuadro de caminata.
 const QPixmap &VistaJuego::spriteEnemigo(int nivel, Direccion mirada, int cuadro) const
 {
     if (nivel < 1 || nivel > TOTAL_ENEMIGOS)
@@ -377,7 +349,6 @@ const QPixmap &VistaJuego::spriteEnemigo(int nivel, Direccion mirada, int cuadro
     return m_spEnemigo[nivel - 1][indiceDireccion(mirada)][cuadro];
 }
 
-//[cambio] Direccion -> fila del arreglo de sprites (0 abajo, 1 arriba, 2 izq, 3 der)
 int VistaJuego::indiceDireccion(Direccion d)
 {
     switch (d) {
@@ -388,8 +359,6 @@ int VistaJuego::indiceDireccion(Direccion d)
     }
 }
 
-//[cambio] Crece el arreglo de items si hay mas enemigos que items
-//(por ejemplo cuando salen los elite). Se copia a un arreglo nuevo.
 void VistaJuego::asegurarItemsEnemigo(int cantidad)
 {
     if (cantidad <= capacidadEnemigos)
@@ -400,7 +369,7 @@ void VistaJuego::asegurarItemsEnemigo(int cantidad)
         nuevo[i] = itemsEnemigo[i];
     for (int i = capacidadEnemigos; i < nuevaCapacidad; ++i) {
         nuevo[i] = m_escena->addPixmap(QPixmap());
-        nuevo[i]->setZValue(8);   //encima de bombas/objetos, debajo del jugador
+        nuevo[i]->setZValue(8);
         nuevo[i]->setVisible(false);
     }
     delete[] itemsEnemigo;
@@ -408,8 +377,6 @@ void VistaJuego::asegurarItemsEnemigo(int cantidad)
     capacidadEnemigos = nuevaCapacidad;
 }
 
-//[cambio] Solo copia lo que dice el engine: posicion y tipo de cada enemigo.
-//La vista no decide nada de los enemigos, solo los dibuja.
 void VistaJuego::sincronizarEnemigos()
 {
     const int total = m_engine->cantidadEnemigos();
@@ -421,15 +388,10 @@ void VistaJuego::sincronizarEnemigos()
         const Movimiento &m = e.mov;
         QGraphicsPixmapItem *item = itemsEnemigo[i];
 
-        //[cambio] el dibujo depende de hacia donde mira; mientras camina
-        //alterna los 2 cuadros (mitad del paso con uno, mitad con el otro)
         int cuadro = (m.paso != Direccion::Ninguna && m.progreso >= 0.5) ? 1 : 0;
-        //los elite (salen al acabarse el tiempo) se dibujan como el enemigo 3,
-        //asi el nivel 3 solo muestra al enemigo 3
         int sprite = e.invulnerable ? TOTAL_ENEMIGOS : static_cast<int>(e.tipo);
         item->setPixmap(spriteEnemigo(sprite, m.orientacion, cuadro));
         item->setPos(aPixelExacto(columnaExacta(m)), aPixelExacto(filaExacta(m)));
-        //el espectral se ve medio transparente cuando cruza un bloque
         Posicion p = celdaOcupada(m);
         bool dentroDeBloque = m_engine->mapa().celda(p.filas, p.columnas).tipo != TipoCelda::Vacio;
         item->setOpacity(dentroDeBloque ? 0.55 : 1.0);
@@ -450,7 +412,6 @@ void VistaJuego::actualizarCelda(int fila, int columna)
     m_encima[fila][columna]->setPixmap(encima ? *encima : QPixmap());
     m_encima[fila][columna]->setVisible(encima != nullptr);
 
-
     bool portalCerrado = celda.tipo == TipoCelda::Vacio && celda.contenido == Contenido::Portal
                          && !celda.enLlamas && !celda.tieneBomba && !m_portalAbierto;
     m_encima[fila][columna]->setOpacity(portalCerrado ? 0.5 : 1.0);
@@ -466,9 +427,6 @@ void VistaJuego::setPortalAbierto(bool abierto)
             actualizarCelda(f, c);
 }
 
-
-//[cambio] Centra la vista en el jugador. centerOn no se sale de la escena,
-//asi que en las orillas del mapa la camara se queda quieta.
 void VistaJuego::moverCamara()
 {
     if (!m_jugador || (m_filas <= FILAS_VISIBLES && m_columnas <= COLUMNAS_VISIBLES))
@@ -496,7 +454,6 @@ void VistaJuego::keyPressEvent(QKeyEvent *event)
             emit bombaSolicitada();
         return;
     }
-    //[cambio] E usa la manzana de la tienda
     if (event->key() == Qt::Key_E) {
         if (!event->isAutoRepeat())
             emit manzanaSolicitada();

@@ -1,3 +1,4 @@
+//Implementacion de EnemigoPerseguidor: linea de vision y persecucion.
 #include "EnemigoPerseguidor.h"
 
 namespace {
@@ -25,7 +26,6 @@ double EnemigoPerseguidor::multiplicadorVelocidad() const
 {
     return persiguiendo ? ACELERACION : 1.0;
 }
-
 
 Direccion EnemigoPerseguidor::lineaDeVision(const MapaBomberman &mapa, Posicion jugador) const
 {

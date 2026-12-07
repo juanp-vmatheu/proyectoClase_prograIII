@@ -1,4 +1,7 @@
-//Juan Pablo Valle Matheu - 22611187 - Programacion III - 06/12/2026
+//Tienda: pantalla para comprar mejoras con rupias (saco, vara de fuego, botas, manzana).
+//Funciones: dibuja los articulos con precio y nivel, compra con teclado o raton y guarda el perfil.
+//Estructura: QWidget pintado a mano; las reglas de precio estan en Archivos.
+//Relacion: modifica el PerfilJugador de Aplicacion; JuegoEngine aplica las mejoras con setMejoras.
 #ifndef TIENDA_H
 #define TIENDA_H
 
@@ -10,10 +13,6 @@
 
 class QTimer;
 
-//Explicacion: pantalla de la tienda. Se compran mejoras con las rupias
-//que se ganan en los niveles. Todo se dibuja en paintEvent con las hojas
-//de sprites y la fuente pixel (como el menu). Lo comprado se guarda en
-//perfil.txt al momento. Flechas/WASD + Enter o mouse; Esc vuelve al menu.
 class Tienda : public QWidget
 {
     Q_OBJECT
@@ -39,15 +38,15 @@ protected:
 private:
     enum Articulo { Saco, Vara, Botas, Manzana, TOTAL_ARTICULOS };
 
-    int nivelDe(int articulo) const;     //cuantos tiene comprados
+    int nivelDe(int articulo) const;
     int maximoDe(int articulo) const;
-    int precioDe(int articulo) const;    //precio del siguiente, -1 si ya esta al maximo
+    int precioDe(int articulo) const;
     void comprar(int articulo);
     int articuloEn(const QPoint &punto) const;
     void mostrarAviso(const QString &texto);
     void dibujarArticulo(QPainter &p, int articulo);
 
-    PerfilJugador *perfil;   //es de main, aqui se cambia y se guarda
+    PerfilJugador *perfil;
     FuentePixel fuente;
     FuentePixel fuenteOro;
     FuentePixel fuenteGris;
@@ -63,4 +62,4 @@ private:
     int cuadro = 0;
 };
 
-#endif // TIENDA_H
+#endif

@@ -1,3 +1,9 @@
+//Aplicacion: controlador general; decide que pantalla se ve.
+//Funciones: sesion, menu, mapa, tienda, records y abrir partidas; registra records y actualiza
+//el perfil al ganar o perder.
+//Estructura: QObject dueno de Sonido, PerfilJugador, ProgresoNiveles y de todas las pantallas.
+//Relacion: main() la crea; une PantallaSesion, MenuInicio, PantallaNiveles, Tienda,
+//PantallaRecords y cada VentanaJuego mediante senales y slots.
 #ifndef APLICACION_H
 #define APLICACION_H
 
@@ -46,4 +52,4 @@ private:
     int segundosPendientes = 0;
 };
 
-#endif // APLICACION_H
+#endif

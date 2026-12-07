@@ -1,3 +1,4 @@
+//Implementacion de FuentePixel: recorte de letras y tenido de la hoja.
 #include "FuentePixel.h"
 
 #include <QImage>
@@ -11,7 +12,6 @@ FuentePixel::FuentePixel(const QColor &relleno)
     }
     img = img.convertToFormat(QImage::Format_ARGB32);
 
-    //las letras son blanca  con borde azul; se pinto el blanco de otro color
     if (relleno != Qt::white) {
         for (int y = 0; y < img.height(); ++y) {
             QRgb *fila = reinterpret_cast<QRgb *>(img.scanLine(y));
@@ -23,9 +23,6 @@ FuentePixel::FuentePixel(const QColor &relleno)
         }
     }
 
-    //cada fila de la hoja tiene 16 caracteres; '\1' es una celda que no se usa
-    //las filas empiezan 1 px abajo porque las colas de g, j, q, y
-    //bajan un pixel dentro de la fila siguiente
     const int filasY[5] = { 17, 33, 49, 65, 81 };
     const char *filasTexto[5] = {
         "ABCDEFGHIJKLMNOP",
@@ -60,7 +57,6 @@ FuentePixel::FuentePixel(const QColor &relleno)
     m_hoja = QPixmap::fromImage(img);
 }
 
-//Quitar tildes: "á" se separa en "a" + tilde y la tilde se omite
 QString FuentePixel::limpiar(const QString &texto)
 {
     QString separado = texto.normalized(QString::NormalizationForm_D);
@@ -90,7 +86,6 @@ int FuentePixel::ancho(const QString &texto, int escala) const
 void FuentePixel::dibujar(QPainter &p, int x, int y, const QString &texto, int escala) const
 {
     if (m_hoja.isNull()) {
-        //respaldo: fuente normal de Qt
         p.setPen(Qt::white);
         p.drawText(x, y + alto(escala) - 4, limpiar(texto));
         return;

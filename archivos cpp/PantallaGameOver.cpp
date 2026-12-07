@@ -1,3 +1,4 @@
+//Implementacion de PantallaGameOver: dibujo y opciones al perder.
 #include "PantallaGameOver.h"
 
 #include "Graficos.h"
@@ -70,7 +71,6 @@ void PantallaGameOver::keyPressEvent(QKeyEvent *event)
         }
         break;
     default:
-        //las demas teclas no hacen nada
         event->accept();
     }
 }

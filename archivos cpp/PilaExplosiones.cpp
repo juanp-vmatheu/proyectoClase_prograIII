@@ -1,4 +1,4 @@
-//Juan Pablo Valle Matheu - 22611187 - Programacion III - 06/12/2026
+//Implementacion de PilaExplosiones: apilar y desapilar nodos.
 #include "PilaExplosiones.h"
 
 PilaExplosiones::PilaExplosiones()
@@ -11,7 +11,6 @@ PilaExplosiones::~PilaExplosiones()
     vaciar();
 }
 
-//El nodo nuevo queda arriba y apunta al que estaba arriba antes
 void PilaExplosiones::apilar(NodoBomba *bomba)
 {
     NodoPila *nuevo = new NodoPila;
@@ -21,8 +20,6 @@ void PilaExplosiones::apilar(NodoBomba *bomba)
     total++;
 }
 
-//Saca el de arriba, libera su nodo y devuelve la bomba que guardaba.
-//La bomba no se borra: es de ColaBombas.
 NodoBomba *PilaExplosiones::desapilar()
 {
     if (tope == nullptr)
