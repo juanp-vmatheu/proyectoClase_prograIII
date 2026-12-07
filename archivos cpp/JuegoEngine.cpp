@@ -6,6 +6,7 @@
 #include "EnemigoEspectral.h"
 #include "EnemigoElite.h"
 #include <QRandomGenerator>
+#include <cstdlib>
 
 namespace {
 
@@ -29,7 +30,12 @@ JuegoEngine::JuegoEngine(QObject *parent)
     m_puntajeInicioNivel(0),
     m_tiempoRestante(0.0),
     m_tiempoAgotado(false),
-    m_tiempoJugado(0.0)
+    m_tiempoJugado(0.0),
+    m_bombasExtra(0),
+    m_alcanceExtra(0),
+    m_velocidadExtra(0.0),
+    m_tiempoOleada(0.0),
+    m_oleada(0)
 {
 }
 
@@ -44,7 +50,7 @@ JuegoEngine::~JuegoEngine()
 bool JuegoEngine::nuevaPartida()
 {
     m_esTutorial = false;
-    m_jugador.reiniciar();
+    reiniciarJugador();   //[cambio] con las mejoras de la tienda
     m_puntaje = 0;
     m_tiempoJugado = 0.0;
     return cargarNivel(1);
@@ -53,10 +59,10 @@ bool JuegoEngine::nuevaPartida()
 //[cambio] Igual que nuevaPartida pero empezando en el nivel elegido en el mapa
 bool JuegoEngine::iniciarEnNivel(int numero)
 {
-    if (numero < 1 || numero > NIVEL_OCULTO)
+    if (numero < 1 || numero > NIVEL_RETO)   //[cambio] incluye el modo reto
         return false;
     m_esTutorial = false;
-    m_jugador.reiniciar();
+    reiniciarJugador();   //[cambio] con las mejoras de la tienda
     m_puntaje = 0;
     m_tiempoJugado = 0.0;
     return cargarNivel(numero);
@@ -65,7 +71,7 @@ bool JuegoEngine::iniciarEnNivel(int numero)
 bool JuegoEngine::iniciarTutorial()
 {
     m_esTutorial = true;
-    m_jugador.reiniciar();
+    reiniciarJugador();   //[cambio] con las mejoras de la tienda
     m_puntaje = 0;
     m_tiempoJugado = 0.0;
     return cargarNivel(NIVEL_TUTORIAL);
@@ -82,7 +88,7 @@ bool JuegoEngine::reintentarNivel()
 {
     if (m_estado != EstadoPartida::GameOver && m_estado != EstadoPartida::Jugando)
         return false;
-    m_jugador.reiniciar();
+    reiniciarJugador();   //[cambio] con las mejoras de la tienda
     m_puntaje = m_puntajeInicioNivel;
     return cargarNivel(m_nivel);
 }
@@ -109,6 +115,8 @@ bool JuegoEngine::cargarNivel(int numero)
     m_nivel = numero;
     m_tiempoRestante = cfg.tiempoLimite;
     m_tiempoAgotado = false;
+    m_tiempoOleada = 0.0;   //[cambio]
+    m_oleada = 0;
     m_resumen = ResumenPartida();
     m_puntajeInicioNivel = m_puntaje;
 
@@ -135,6 +143,7 @@ void JuegoEngine::actualizar(double dt)
     m_tiempoJugado += dt;
     m_jugador.actualizar(dt);              //descuenta su inmunidad
     actualizarTiempo(dt);
+    actualizarOleadas(dt);   //[cambio] solo hace algo en el modo reto
     moverJugador(dt);
     if (m_estado == EstadoPartida::Jugando)
         moverEnemigos(dt);   //[cambio]
@@ -372,7 +381,11 @@ Posicion JuegoEngine::celdaParaEnemigo() const
                            || m_mapa.esTransitable(p.filas + 1, p.columnas)
                            || m_mapa.esTransitable(p.filas, p.columnas - 1)
                            || m_mapa.esTransitable(p.filas, p.columnas + 1);
-        if (tieneSalida && !listaEnemigos.hayEnemigoEn(p))
+        //[cambio] lejos del jugador (4 pasos o mas), para que las oleadas no
+        //aparezcan encima de el
+        Posicion j = celdaJugador();
+        int distancia = abs(p.filas - j.filas) + abs(p.columnas - j.columnas);
+        if (tieneSalida && !listaEnemigos.hayEnemigoEn(p) && distancia >= 4)
             break;
         p = m_mapa.celdaLibreAleatoria();
     }
@@ -449,4 +462,75 @@ void JuegoEngine::sumarEnemigosEliminados(int puntos, int eliminados)
     m_puntaje += puntos;
     m_resumen.enemigosEliminados += eliminados;
     emit jugadorCambio();   //el titulo muestra el puntaje nuevo
+}
+
+//==================== [cambio] Tienda ====================
+
+//Reinicia la ficha del jugador y le suma lo que compro en la tienda.
+//Se usa restaurar() de Jugador, que ya respeta los topes.
+void JuegoEngine::reiniciarJugador()
+{
+    m_jugador.reiniciar();
+    EstadoJugador e = m_jugador.estado();
+    e.bombaMaximas += m_bombasExtra;
+    e.alcanceLlamas += m_alcanceExtra;
+    e.velocidad += m_velocidadExtra;
+    m_jugador.restaurar(e);
+}
+
+void JuegoEngine::setMejoras(int bombasExtra, int alcanceExtra, double velocidadExtra)
+{
+    m_bombasExtra = bombasExtra;
+    m_alcanceExtra = alcanceExtra;
+    m_velocidadExtra = velocidadExtra;
+}
+
+//Manzana: una vida mas. restaurar() no deja pasar de las vidas maximas,
+//asi que si las vidas no subieron es porque ya estaban completas.
+bool JuegoEngine::curarJugador()
+{
+    if (m_estado != EstadoPartida::Jugando || !m_jugador.estaVivo())
+        return false;
+    const int antes = m_jugador.vidas();
+    EstadoJugador e = m_jugador.estado();
+    e.vidas++;
+    m_jugador.restaurar(e);
+    if (m_jugador.vidas() == antes)
+        return false;
+    emit jugadorCambio();
+    return true;
+}
+
+//==================== [cambio] Oleadas del modo reto ====================
+
+void JuegoEngine::actualizarOleadas(double dt)
+{
+    if (m_config.segundosOleada <= 0)
+        return;
+    m_tiempoOleada += dt;
+    if (m_tiempoOleada < m_config.segundosOleada)
+        return;
+    m_tiempoOleada = 0.0;
+    m_oleada++;
+    //cada oleada trae un enemigo mas que la anterior
+    soltarOleada(m_config.enemigosPorOleada + m_oleada - 1);
+    emit oleadaLlego(m_oleada);
+}
+
+//Mezcla los 3 tipos: basico, perseguidor, espectral, basico...
+void JuegoEngine::soltarOleada(int cantidad)
+{
+    const double rapidez = VELOCIDAD_ENEMIGO * m_config.factorVelocidadEnemigos;
+    for (int i = 0; i < cantidad; ++i) {
+        Posicion p = celdaParaEnemigo();
+        if (p.filas < 0) return;
+        Enemigo *e = nullptr;
+        if (i % 3 == 0)
+            e = new EnemigoBasico(p, rapidez);
+        else if (i % 3 == 1)
+            e = new EnemigoPerseguidor(p, rapidez);
+        else
+            e = new EnemigoEspectral(p, rapidez);
+        listaEnemigos.agregar(e);
+    }
 }

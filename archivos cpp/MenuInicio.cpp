@@ -67,7 +67,7 @@ void MenuInicio::paintEvent(QPaintEvent *)
     //cuadro con las opciones
     dibujarMarco(p, m_hojaFuentes, QRect(162, 192, 300, 300), ESCALA);
 
-    const QString textos[TOTAL_OPCIONES] = { "Modo historia", "Modo libre", "Tienda",
+    const QString textos[TOTAL_OPCIONES] = { "Modo historia", "Modo reto", "Tienda",
                                              "Récords", "Opciones", "Salir" };
     for (int i = 0; i < TOTAL_OPCIONES; ++i) {
         const QRect &r = m_rectOpcion[i];
@@ -158,13 +158,14 @@ void MenuInicio::activar(int opcion)
     case Historia:
         emit jugarHistoria();
         break;
-    case Libre:
-        emit jugarLibre();
+    case Reto:
+        emit jugarReto();
         break;
     case Tienda:
+        emit abrirTienda();
+        break;
     case Records:
-        //estas pantallas vienen en las siguientes fases
-        mostrarAviso("Disponible pronto");
+        emit abrirRecords();
         break;
     case Opciones:
         emit abrirOpciones();

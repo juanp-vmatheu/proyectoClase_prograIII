@@ -29,6 +29,7 @@
         <file alias="nivel1">../assets/sonidos/originales/nivel1.wav</file>
         <file alias="nivel2">../assets/sonidos/originales/nivel2.wav</file>
         <file alias="nivel3">../assets/sonidos/originales/nivel3.wav</file>
+        <file alias="reto">../assets/sonidos/15. Boss (BGM).mp3</file>
     </qresource>
     <!-- Sonidos: se usan como "qrc:/sonidos/archivo.wav" con QSoundEffect -->
     <qresource prefix="/sonidos">

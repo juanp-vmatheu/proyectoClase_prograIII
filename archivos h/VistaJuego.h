@@ -32,6 +32,7 @@ public slots:
 signals:
     void intencionCambiada(Direccion direccion);
     void bombaSolicitada();
+    void manzanaSolicitada();   //[cambio] tecla E
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
@@ -39,6 +40,12 @@ protected:
     void focusOutEvent(QFocusEvent *event) override;
 
 private:
+    //[cambio] lo que se ve a la vez. Si el mapa es mas grande (modo reto)
+    //la camara sigue al jugador.
+    static const int FILAS_VISIBLES = 15;
+    static const int COLUMNAS_VISIBLES = 19;
+    void moverCamara();
+
     static Direccion direccionDeTecla(int tecla);
     static QColor colorDe(const CeldaMapa &celda);
 

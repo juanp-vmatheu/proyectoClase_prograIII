@@ -1,6 +1,7 @@
 #include "ColaBombas.h"
 
 #include <QTimer>
+#include "PilaExplosiones.h"   //[cambio]
 
 ColaBombas::ColaBombas(MapaBomberman *mapa, QObject *parent)
     : QObject(parent), m_mapa(mapa)
@@ -81,12 +82,31 @@ void ColaBombas::agregarLlama(NodoBomba *nodo, int f, int c)
 }
 
 
+//[cambio] Reaccion en cadena con una pila (antes era recursiva).
+//La primera bomba entra a la pila. Mientras la pila tenga bombas se saca
+//la de arriba y se detona; si su llama toca otra bomba, esa se apila.
+//Asi no importa cuantas bombas haya en cadena: no se llena la pila de
+//llamadas del programa y cada bomba explota una sola vez.
 void ColaBombas::explotar(NodoBomba *nodo)
 {
     if (nodo == nullptr || nodo->exploto) {
         return;
     }
-    nodo->exploto = true;
+    PilaExplosiones pendientes;
+    nodo->exploto = true;   //se marca al apilarla para no apilarla dos veces
+    pendientes.apilar(nodo);
+
+    while (!pendientes.estaVacia()) {
+        NodoBomba *actual = pendientes.desapilar();
+        detonar(actual, pendientes);
+    }
+}
+
+//Explosion en cruz de una sola bomba: centro y "alcance" celdas hacia
+//arriba, abajo, izquierda y derecha. Se corta en muros fijos y en el
+//primer bloque; las bombas que toca se apilan en "pendientes".
+void ColaBombas::detonar(NodoBomba *nodo, PilaExplosiones &pendientes)
+{
     nodo->mecha->stop();
     m_mapa->quitarBomba(nodo->fila, nodo->columna);
 
@@ -100,6 +120,7 @@ void ColaBombas::explotar(NodoBomba *nodo)
             int f = nodo->fila + df[d] * paso;
             int c = nodo->columna + dc[d] * paso;
 
+            //enLimites va primero: evita salirse de la matriz en los bordes
             if (!m_mapa->enLimites(f, c) || m_mapa->esMuroFijo(f, c)) {
                 break;
             }
@@ -114,9 +135,13 @@ void ColaBombas::explotar(NodoBomba *nodo)
                 break;
             }
 
-            NodoBomba *otra = buscar(f, c);
-            if (otra != nullptr) {
-                explotar(otra);
+            //otra bomba: se apila (si ya estaba en la pila, buscar da nullptr)
+            if (m_mapa->celda(f, c).tieneBomba) {
+                NodoBomba *otra = buscar(f, c);
+                if (otra != nullptr) {
+                    otra->exploto = true;
+                    pendientes.apilar(otra);
+                }
                 break;
             }
 

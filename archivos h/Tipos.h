@@ -87,8 +87,9 @@ constexpr int RESISTENCIA_REFORZADO = 2;
 constexpr Posicion INICIO_JUGADOR={1,1};
 // Limites de tamaño del mapa (deben ser impares: borde + pilares)
 constexpr int DIMENSION_MINIMA = 5;
-constexpr int FILAS_MAXIMAS = 15;
-constexpr int COLUMNAS_MAXIMAS = 21;
+//[cambio] mas grandes para el mapa del modo reto (21 x 31)
+constexpr int FILAS_MAXIMAS = 21;
+constexpr int COLUMNAS_MAXIMAS = 31;
 
 
 

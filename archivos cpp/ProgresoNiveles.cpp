@@ -6,12 +6,12 @@ ProgresoNiveles::ProgresoNiveles()
         ganados[i] = false;
 }
 
-bool ProgresoNiveles::desbloqueado(int nivel, bool modoLibre) const
+bool ProgresoNiveles::desbloqueado(int nivel) const
 {
     if (nivel == 1)
         return true;
     if (nivel >= 2 && nivel <= TOTAL_NIVELES)
-        return modoLibre || superado(nivel - 1);   //historia: hay que ganar el anterior
+        return superado(nivel - 1);   //hay que ganar el anterior
     if (nivel == NIVEL_OCULTO)
         return superado(TOTAL_NIVELES);            //hay que ganar el nivel 3
     return false;

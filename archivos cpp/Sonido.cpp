@@ -29,6 +29,7 @@ void Sonido::tocarMusica(Musica musica)
     case Musica::Nivel1:  nombre = "nivel1"; break;
     case Musica::Nivel2:  nombre = "nivel2"; break;
     case Musica::Nivel3:  nombre = "nivel3"; break;
+    case Musica::Reto:    nombre = "reto"; break;     //[cambio]
     case Musica::Ninguna: return;
     }
     m_reproductor.setSource(QUrl("qrc:/musica/" + nombre));
@@ -41,6 +42,7 @@ void Sonido::tocarNivel(int nivel)
     case 2:  tocarMusica(Musica::Nivel2); break;
     case 3:  tocarMusica(Musica::Nivel3); break;
     case 4:  tocarMusica(Musica::Nivel3); break;   //nivel oculto: misma musica que el 3
+    case 5:  tocarMusica(Musica::Reto); break;     //[cambio] modo reto
     default: tocarMusica(Musica::Nivel1); break;
     }
 }

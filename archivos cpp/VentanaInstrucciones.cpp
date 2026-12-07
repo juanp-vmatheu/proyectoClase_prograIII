@@ -88,7 +88,7 @@ void VentanaInstrucciones::paintEvent(QPaintEvent *)
         { &m_hojaItems, QRect(36, 249, 8, 14), "Rupia verde vale 1", false },
         { &m_hojaItems, QRect(84, 249, 8, 14), "Rupia azul vale 5", false },
         { &m_hojaItems, QRect(132, 249, 8, 14), "Rupia roja vale 20 y es muy rara", false },
-        { nullptr, QRect(), "Solo salen en el modo historia", false },
+        { nullptr, QRect(), "Pasan a tu bolsa al ganar el nivel", false },
         { nullptr, QRect(), "Si pierdes el nivel, las pierdes", false },
     };
     //pagina 3: modos de juego y tienda
@@ -96,13 +96,13 @@ void VentanaInstrucciones::paintEvent(QPaintEvent *)
         { nullptr, QRect(), "Modos de juego", true },
         { &m_hojaItems, QRect(84, 193, 16, 15), "Historia, un pendiente por nivel", false },
         { &m_hojaItems, QRect(132, 193, 16, 15), "3 pendientes abren el Bosque Perdido", false },
-        { &m_hojaItems, QRect(159, 193, 10, 14), "Libre, todo abierto y sin rupias", false },
+        { &m_hojaItems, QRect(159, 193, 10, 14), "Reto, mapa gigante con oleadas", false },
         { nullptr, QRect(), "Tienda (mejoras para siempre)", true },
+        { &m_hojaItems, QRect(36, 249, 8, 14), "Se paga con las rupias de tu bolsa", false },
         { &m_hojaItems, QRect(119, 96, 9, 16), "Vara de fuego, llama mas larga", false },
         { &m_hojaItems, QRect(96, 97, 16, 15), "Saco de bombas, una bomba mas", false },
         { &m_hojaItems, QRect(114, 168, 16, 16), "Botas de Pegaso, mas velocidad", false },
         { &m_hojaItems, QRect(218, 226, 11, 13), "Manzana, cura un corazon", false },
-        { &m_hojaItems, QRect(185, 168, 15, 16), "Slippers, abren la Torre de Hera", false },
     };
 
     const Renglon *renglones = pagina1;

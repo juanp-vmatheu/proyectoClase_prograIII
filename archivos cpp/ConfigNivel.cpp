@@ -73,6 +73,25 @@ ConfigNivel obtenerConfigNivel(int numero)
         c.enemigosSueltanBonus = true;
         break;
 
+    case NIVEL_RETO:
+        //[cambio] Modo reto: el mapa mas grande del juego (la camara sigue
+        //al jugador), los 3 tipos de enemigo, oleadas cada 40 s y elite
+        //al acabarse el tiempo. El mapa sale distinto cada vez.
+        c.nombre = "Torre de Ganon";
+        c.filas = 21;
+        c.columnas = 31;
+        c.terreno = { 50, 35, 4, 4, 3, 14 };
+        c.enemigosBasicos = 5;
+        c.enemigosPerseguidores = 5;
+        c.enemigosEspectrales = 4;
+        c.factorVelocidadEnemigos = 1.35;
+        c.tiempoLimite = 300;
+        c.eliteAlAgotarTiempo = 4;
+        c.enemigosSueltanBonus = true;
+        c.segundosOleada = 40;
+        c.enemigosPorOleada = 3;
+        break;
+
     default:
 
         c.nombre = "Nivel invalido";
