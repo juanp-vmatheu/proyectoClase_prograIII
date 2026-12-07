@@ -9,6 +9,12 @@
 
 class QPainter;
 
+
+enum class IconoBoton { Ayuda, Volver, Reiniciar, Salir };
+void dibujarIconoBoton(QPainter &p, IconoBoton tipo, const QRect &destino,
+                       const QPixmap &hojaFuentes, const FuentePixel &fuente);
+QPixmap iconoBoton(IconoBoton tipo, int tam);
+
 //Funciones de apoyo para dibujar con las hojas de sprites.
 //Se usan en el menu y en la ventana de instrucciones.
 

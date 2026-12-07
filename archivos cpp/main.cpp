@@ -13,7 +13,7 @@ int main(int argc, char *argv[])
 
 
     //no cuando se cierra la ventana del juego
-    app.setQuitOnLastWindowClosed(false);
+    app.setQuitOnLastWindowClosed(true);
 
     Sonido sonido;
     sonido.tocarMusica(Musica::Menu);

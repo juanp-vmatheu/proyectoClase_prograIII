@@ -5,6 +5,7 @@
 #include <QMainWindow>
 #include <QString>
 #include "JuegoEngine.h"
+#include "PanelInfo.h"
 
 class QGraphicsScene;
 class QPushButton;
@@ -47,6 +48,7 @@ private:
     void mostrarAviso(const QString &texto);
 
     JuegoEngine m_engine;
+    PanelInfo *m_panel;
     VistaJuego *m_vista;
     QTimer *m_bucle;
     QElapsedTimer m_reloj;

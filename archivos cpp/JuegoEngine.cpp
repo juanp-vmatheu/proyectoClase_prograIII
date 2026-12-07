@@ -80,7 +80,7 @@ bool JuegoEngine::avanzarNivel()
 
 bool JuegoEngine::reintentarNivel()
 {
-    if (m_estado != EstadoPartida::GameOver)
+    if (m_estado != EstadoPartida::GameOver && m_estado != EstadoPartida::Jugando)
         return false;
     m_jugador.reiniciar();
     m_puntaje = m_puntajeInicioNivel;

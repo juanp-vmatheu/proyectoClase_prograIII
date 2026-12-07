@@ -13,10 +13,12 @@
 #include <QShortcut>
 #include <QString>
 #include <QTimer>
+#include <QHBoxLayout>
 
 VentanaJuego::VentanaJuego(Sonido *sonido, int nivelInicial, QWidget *parent)
     : QMainWindow(parent),
     m_engine(),
+    m_panel(new PanelInfo(&m_engine, this)),
     m_vista(new VistaJuego(this)),
     m_bucle(new QTimer(this)),
     m_botonAyuda(new QPushButton(m_vista)),
@@ -60,7 +62,13 @@ VentanaJuego::VentanaJuego(Sonido *sonido, int nivelInicial, QWidget *parent)
     QShortcut *teclaAyuda = new QShortcut(QKeySequence(Qt::Key_F1), this);
     connect(teclaAyuda, &QShortcut::activated, this, &VentanaJuego::abrirAyuda);
 
-    setCentralWidget(m_vista);
+    QWidget *contenedor = new QWidget(this);
+    QHBoxLayout *capa = new QHBoxLayout(contenedor);
+    capa->setContentsMargins(0, 0, 0, 0);
+    capa->setSpacing(0);
+    capa->addWidget(m_panel);
+    capa->addWidget(m_vista);
+    setCentralWidget(contenedor);
 
 
     m_engine.iniciarEnNivel(nivelInicial);   //[cambio] antes: nuevaPartida() (nivel 1)
@@ -79,6 +87,9 @@ VentanaJuego::~VentanaJuego()
 void VentanaJuego::mostrarNivel()
 {
     m_vista->cargar(&m_engine);
+    m_panel->alCargarNivel();
+    m_panel->setReiniciarActivo(true);
+    m_aviso.clear();
     m_vidasAntes = m_engine.jugador().vidas();
     m_puntajeAntes = m_engine.puntaje();
     m_sonido->tocarNivel(m_engine.nivel());
@@ -97,6 +108,7 @@ void VentanaJuego::tick()
     const double dt = static_cast<double>(m_reloj.restart()) / 1000.0;
     m_engine.actualizar(dt);   //1) la logica avanza
     m_vista->sincronizar(dt);  //2) la vista copia lo que ve
+    m_panel->actualizar(dt);
     actualizarTitulo();        //solo cambia el titulo si el texto cambio
 }
 
@@ -109,7 +121,7 @@ void VentanaJuego::alCambiarEstado(EstadoPartida estado)
 
     switch (estado) {
     case EstadoPartida::NivelCompletado:
-
+         m_panel->setReiniciarActivo(false);
         mostrarAviso("¡Nivel completado!");
         QTimer::singleShot(2000, this, [this]() {
             if (m_engine.avanzarNivel())
@@ -117,9 +129,11 @@ void VentanaJuego::alCambiarEstado(EstadoPartida estado)
         });
         break;
     case EstadoPartida::JuegoTerminado:
+        m_panel->setReiniciarActivo(false);
         mostrarAviso(m_engine.esTutorial() ? "¡Tutorial completado!" : "¡Ganaste el juego!");
         break;
     case EstadoPartida::GameOver:
+        m_panel->setReiniciarActivo(false);
         m_sonido->tocarMusica(Musica::Ninguna);
         m_sonido->tocarEfecto(Efecto::GameOver);
         m_botonAyuda->hide();
@@ -168,12 +182,14 @@ void VentanaJuego::sonarJugador()
 void VentanaJuego::mostrarAviso(const QString &texto)
 {
     m_aviso = texto;
+    m_panel->setAviso(texto);
     actualizarTitulo();
     if (m_engine.estado() == EstadoPartida::Jugando) {
         //los avisos durante el juego se borran solos
         QTimer::singleShot(2000, this, [this, texto]() {
             if (m_aviso == texto) {
                 m_aviso.clear();
+                m_panel->setAviso("");
                 actualizarTitulo();
             }
         });
@@ -182,16 +198,9 @@ void VentanaJuego::mostrarAviso(const QString &texto)
 
 void VentanaJuego::actualizarTitulo()
 {
-    const Jugador &j = m_engine.jugador();
-    //[cambio] el nivel 4 se muestra como "Nivel oculto"
-    QString nombreNivel = (m_engine.nivel() == NIVEL_OCULTO) ? QString("Nivel oculto")
+ QString nombreNivel = (m_engine.nivel() == NIVEL_OCULTO) ? QString("Nivel oculto")
                                                               : QString("Nivel %1").arg(m_engine.nivel());
-    QString titulo = QString("Bomberman  |  %1  |  Vidas: %2  |  Puntaje: %3")
-                         .arg(nombreNivel).arg(j.vidas()).arg(m_engine.puntaje());
-    if (m_engine.tiempoRestante() > 0)
-        titulo += QString("  |  Tiempo: %1").arg(m_engine.tiempoRestante());
-    if (!m_aviso.isEmpty())
-        titulo += "  |  " + m_aviso;
+    const QString titulo = QString("Bomberman  |  %1").arg(nombreNivel);
 
     if (titulo != m_titulo) {
         m_titulo = titulo;

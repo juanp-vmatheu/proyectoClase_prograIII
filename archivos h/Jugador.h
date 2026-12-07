@@ -33,6 +33,11 @@ public:
     EstadoJugador estado()const;
     void restaurar(const EstadoJugador& e);
 
+    static int vidasMaximas(){
+        return VIDAS_MAXIMAS;
+    }
+    int nivelVelocidad()const;
+
 private:
     //cnstantes con las que se controlaran los valores
     //y alcances de los powerUps
@@ -55,6 +60,8 @@ private:
     int m_alcanceLlama;
     double m_velocidad;
     double m_tiempoInvulnerable;
+
+
 };
 
 #endif // JUGADOR_H

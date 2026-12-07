@@ -67,7 +67,9 @@ public:
     bool hayNivelSiguiente() const;
     int puntaje() const { return m_puntaje; }
     int puntajeDelNivel() const { return m_puntaje - m_puntajeInicioNivel; }
+
     int tiempoRestante() const;           //segundos enteros, para el panel
+    double tiempoJugado() const { return m_tiempoJugado; }
     const ResumenPartida &resumen() const { return m_resumen; }
     const ColaEnemigos &enemigos() const { return listaEnemigos; }
     int enemigosVivos() const;

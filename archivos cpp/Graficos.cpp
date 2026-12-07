@@ -3,6 +3,8 @@
 #include <QFontDatabase>
 #include <QImage>
 #include <QPainter>
+#include <QtMath>
+#include <cmath>
 
 QPixmap cargarHoja(const QString &ruta, const QColor &fondo1, const QColor &fondo2)
 {
@@ -223,4 +225,57 @@ QFont fuentePropia(int puntos, bool negrita)
     QFont fuente(familia, puntos);
     fuente.setBold(negrita);
     return fuente;
+}
+void dibujarIconoBoton(QPainter &p, IconoBoton tipo, const QRect &destino,
+                       const QPixmap &hojaFuentes, const FuentePixel &fuente)
+{
+    if (tipo == IconoBoton::Ayuda) {
+        dibujarBotonAyuda(p, hojaFuentes, fuente, destino);
+        return;
+    }
+    dibujarMarco(p, hojaFuentes, destino, 2);
+
+    const QColor oro(248, 208, 56);
+    const QRectF area = QRectF(destino).adjusted(10, 10, -10, -10);
+    const QPointF c = area.center();
+
+    p.save();
+    p.setRenderHint(QPainter::Antialiasing, true);
+    p.setPen(QPen(oro, 3, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.setBrush(Qt::NoBrush);
+
+    if (tipo == IconoBoton::Volver) {
+        p.drawLine(QPointF(area.right(), c.y()), QPointF(area.left(), c.y()));
+        p.drawLine(QPointF(area.left(), c.y()), QPointF(c.x(), area.top()));
+        p.drawLine(QPointF(area.left(), c.y()), QPointF(c.x(), area.bottom()));
+    } else if (tipo == IconoBoton::Salir) {
+        p.drawLine(area.topLeft(), area.bottomRight());
+        p.drawLine(area.topRight(), area.bottomLeft());
+    } else {
+        p.drawArc(area, 60 * 16, 270 * 16);
+        const double a = area.width() / 2.0, b = area.height() / 2.0;
+        const double rad = qDegreesToRadians(330.0);
+        const QPointF fin(c.x() + a * std::cos(rad), c.y() - b * std::sin(rad));
+        const QPointF tg(-a * std::sin(rad), -b * std::cos(rad));
+        const double largo = std::hypot(tg.x(), tg.y());
+        const QPointF atras(-tg.x() / largo, -tg.y() / largo);
+        auto girar = [](const QPointF &v, double grados) {
+            const double r = qDegreesToRadians(grados);
+            return QPointF(v.x() * std::cos(r) - v.y() * std::sin(r),
+                           v.x() * std::sin(r) + v.y() * std::cos(r));
+        };
+        p.drawLine(fin, fin + girar(atras, 40) * 7);
+        p.drawLine(fin, fin + girar(atras, -40) * 7);
+    }
+    p.restore();
+}
+
+QPixmap iconoBoton(IconoBoton tipo, int tam){
+    QPixmap imagen(tam, tam);
+    imagen.fill(Qt::transparent);
+    QPainter p(&imagen);
+    FuentePixel oro(QColor(248, 208, 56));
+    dibujarIconoBoton(p, tipo, QRect(0, 0, tam, tam),
+                      cargarHoja(":/sprites/zelda/fuentes.png"), oro);
+    return imagen;
 }

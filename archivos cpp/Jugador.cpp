@@ -107,6 +107,12 @@ double Jugador::velocidad() const{
     return m_velocidad;
 }
 
+int Jugador::nivelVelocidad() const
+{
+
+    return 1 + static_cast<int>((m_velocidad - VELOCIDAD_INICIAL) / INCREMENTO_VELOCIDAD + 0.5);
+}
+
 //Guarda los datos del jugador para pasarlos al siguiente nivel
 EstadoJugador Jugador::estado() const{
     EstadoJugador e;
