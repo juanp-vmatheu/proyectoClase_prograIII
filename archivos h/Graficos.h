@@ -42,6 +42,9 @@ void rellenarTextura(QPainter &p, const QPixmap &hoja, const QRect &origen,
 //Todas las ventanas lo ponen en la esquina de arriba a la derecha.
 static const int TAM_BOTON_AYUDA = 48;
 QRect rectBotonAyuda(int anchoVentana);
+//[cambio] Boton "volver" (flecha de IconoBoton::Volver): esquina de arriba a la izquierda
+static const int TAM_BOTON_VOLVER = 44;
+QRect rectBotonVolver();
 void dibujarBotonAyuda(QPainter &p, const QPixmap &hojaFuentes, const FuentePixel &fuente,
                        const QRect &destino);
 

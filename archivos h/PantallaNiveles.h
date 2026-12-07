@@ -57,6 +57,7 @@ private:
     static const int ARBOLEDA_ANCHO = 39;   //la arboleda va de x=0 a 39
     static const int ARBOLEDA_ARRIBA = 60;  //y de y=60 a 121
 
+    static QRect rectVolver();   //[cambio]
     static int nivelDe(int marcador);   //marcador 3 -> NIVEL_OCULTO
     QPoint centro(int marcador) const;
     static int radio(int marcador);

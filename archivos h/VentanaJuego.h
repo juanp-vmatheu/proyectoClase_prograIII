@@ -48,6 +48,8 @@ private slots:
     void sonarCelda(int fila, int columna);
     void sonarJugador();
     void usarManzana();   //[cambio]
+    void reiniciarNivel();   //[cambio] boton del panel
+    void salirDelJuego();    //[cambio] boton del panel
 
 private:
     void mostrarNivel();

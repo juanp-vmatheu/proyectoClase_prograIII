@@ -126,6 +126,12 @@ QRect rectBotonAyuda(int anchoVentana)
     return QRect(anchoVentana - TAM_BOTON_AYUDA - 12, 12, TAM_BOTON_AYUDA, TAM_BOTON_AYUDA);
 }
 
+//[cambio]
+QRect rectBotonVolver()
+{
+    return QRect(12, 12, TAM_BOTON_VOLVER, TAM_BOTON_VOLVER);
+}
+
 void dibujarBotonAyuda(QPainter &p, const QPixmap &hojaFuentes, const FuentePixel &fuente,
                        const QRect &d)
 {

@@ -93,6 +93,7 @@ void PantallaRecords::paintEvent(QPaintEvent *)
     dibujarTabla(p, 324, "Modo reto", reto, modoResaltado == ModoJuego::Reto);
 
     fuenteGris.dibujarCentrado(p, ANCHO / 2, 552, "Esc o Enter para volver", 2);
+    dibujarIconoBoton(p, IconoBoton::Volver, rectBotonVolver(), hojaFuentes, fuenteOro);   //[cambio]
 }
 
 void PantallaRecords::keyPressEvent(QKeyEvent *event)
@@ -110,7 +111,8 @@ void PantallaRecords::keyPressEvent(QKeyEvent *event)
 
 void PantallaRecords::mousePressEvent(QMouseEvent *event)
 {
-    if (event->button() == Qt::LeftButton) {
+    //[cambio] solo el boton volver regresa (antes cualquier clic)
+    if (event->button() == Qt::LeftButton && rectBotonVolver().contains(event->position().toPoint())) {
         emit volver();
     }
 }

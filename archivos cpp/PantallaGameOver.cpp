@@ -41,7 +41,7 @@ void PantallaGameOver::paintEvent(QPaintEvent *)
     p.drawText(QRect(0, height() / 2 - 70, width(), 40), Qt::AlignCenter,
                QString("Puntaje: %1").arg(m_puntaje));
 
-    const QString textos[TOTAL_OPCIONES] = { "Reintentar", "Salir al menú principal" };
+    const QString textos[TOTAL_OPCIONES] = { "Reintentar", "Volver" };
     p.setFont(fuentePropia(15, true));
     for (int i = 0; i < TOTAL_OPCIONES; ++i) {
         bool elegida = (i == m_opcion);

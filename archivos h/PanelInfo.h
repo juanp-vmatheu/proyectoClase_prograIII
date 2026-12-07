@@ -4,7 +4,7 @@
 //d la partidad y del jugador durante una partida
 //aparece: vidas, puntaje, timepo, powers ups
 #include <QPainter>
-#include <Qstring>
+#include <QString>
 #include <QWidget>
 #include "Graficos.h"
 

@@ -210,6 +210,8 @@ void PantallaNiveles::paintEvent(QPaintEvent *)
     p.setRenderHint(QPainter::Antialiasing, true);
     for (int i = 0; i < TOTAL_MARCADORES; ++i)
         dibujarMarcador(p, i);
+    //[cambio] boton volver al menu (arriba a la izquierda, sobre el panel)
+    dibujarIconoBoton(p, IconoBoton::Volver, rectVolver(), hojaFuentes, fuenteOro);
 }
 
 //======================= Controles =======================
@@ -260,6 +262,10 @@ void PantallaNiveles::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() != Qt::LeftButton)
         return;
+    if (rectVolver().contains(event->position().toPoint())) {   //[cambio]
+        emit volver();
+        return;
+    }
     int i = marcadorEn(event->position().toPoint());
     if (i >= 0)
         elegir(i);
@@ -293,4 +299,10 @@ void PantallaNiveles::mostrarAviso(const QString &texto)
             update();
         }
     });
+}
+
+//[cambio] mas chico que en las otras pantallas para no tapar el texto del panel
+QRect PantallaNiveles::rectVolver()
+{
+    return QRect(6, 6, 38, 38);
 }

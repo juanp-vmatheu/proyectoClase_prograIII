@@ -77,7 +77,6 @@ public:
     const ResumenPartida &resumen() const { return m_resumen; }
     const ColaEnemigos &enemigos() const { return listaEnemigos; }
     int enemigosVivos() const;
-    int tiempoJugado() const { return static_cast<int>(m_tiempoJugado); }   //[cambio] para los records
     int oleada() const { return m_oleada; }   //[cambio] modo reto
 
 signals:

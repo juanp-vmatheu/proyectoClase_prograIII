@@ -7,6 +7,7 @@
 #include "Sonido.h"
 #include "VentanaInstrucciones.h"
 
+#include <QApplication>
 #include <QCloseEvent>
 #include <QIcon>
 #include <QPainter>
@@ -47,6 +48,12 @@ VentanaJuego::VentanaJuego(Sonido *sonido, PerfilJugador *perfil, int nivelInici
     connect(&m_engine, &JuegoEngine::jugadorCambio, this, &VentanaJuego::sonarJugador);
     connect(m_gameOver, &PantallaGameOver::reintentar, this, &VentanaJuego::reintentar);
     connect(m_gameOver, &PantallaGameOver::salirAlMenu, this, &VentanaJuego::close);
+
+    //[cambio] botones del panel: volver (al mapa o al menu), reiniciar el
+    //nivel y salir del juego
+    connect(m_panel, &PanelInfo::volverPresionado, this, &VentanaJuego::close);
+    connect(m_panel, &PanelInfo::reiniciarPresionado, this, &VentanaJuego::reiniciarNivel);
+    connect(m_panel, &PanelInfo::salirPresionado, this, &VentanaJuego::salirDelJuego);
 
     connect(m_bucle, &QTimer::timeout, this, &VentanaJuego::tick);
 
@@ -132,7 +139,7 @@ void VentanaJuego::alCambiarEstado(EstadoPartida estado)
 
     switch (estado) {
     case EstadoPartida::NivelCompletado:
-         m_panel->setReiniciarActivo(false);
+        m_panel->setReiniciarActivo(false);
         mostrarAviso("¡Nivel completado!");
         QTimer::singleShot(2000, this, [this]() {
             if (m_engine.avanzarNivel())
@@ -141,11 +148,10 @@ void VentanaJuego::alCambiarEstado(EstadoPartida estado)
         break;
     case EstadoPartida::JuegoTerminado:
 
+        m_panel->setReiniciarActivo(false);
         if (m_engine.nivel() == NIVEL_RETO)
-             m_panel->setReiniciarActivo(false);
-            mostrarAviso("¡Superaste el reto! Cierra para guardar tu record");
+            mostrarAviso("¡Superaste el reto! Vuelve al menu para guardar tu record");
         else
-             m_panel->setReiniciarActivo(false);
             mostrarAviso(m_engine.esTutorial() ? "¡Tutorial completado!" : "¡Ganaste el juego!");
         break;
     case EstadoPartida::GameOver:
@@ -214,10 +220,8 @@ void VentanaJuego::mostrarAviso(const QString &texto)
 
 void VentanaJuego::actualizarTitulo()
 {
-
-    QString nombreNivel = (m_engine.nivel() == NIVEL_OCULTO) ? QString("Nivel oculto")
-                                                             : QString("Nivel %1").arg(m_engine.nivel());
-    const QString titulo = QString("Bomberman  |  %1").arg(nombreNivel);
+    //el panel de la izquierda ya muestra vidas, tiempo y puntaje;
+    //el titulo solo dice el nivel y lo que el panel no tiene
     const Jugador &j = m_engine.jugador();
     //[cambio] el nivel 4 se muestra como "Nivel oculto" y el 5 como "Modo reto"
     QString nombreNivel = QString("Nivel %1").arg(m_engine.nivel());
@@ -225,10 +229,7 @@ void VentanaJuego::actualizarTitulo()
         nombreNivel = "Nivel oculto";
     else if (m_engine.nivel() == NIVEL_RETO)
         nombreNivel = QString("Modo reto (oleada %1)").arg(m_engine.oleada());
-    QString titulo = QString("Bomberman  |  %1  |  Vidas: %2  |  Puntaje: %3")
-                         .arg(nombreNivel).arg(j.vidas()).arg(m_engine.puntaje());
-    if (m_engine.tiempoRestante() > 0)
-        titulo += QString("  |  Tiempo: %1").arg(m_engine.tiempoRestante());
+    QString titulo = QString("Bomberman  |  %1").arg(nombreNivel);
     titulo += QString("  |  Rupias: %1").arg(j.monedas() - m_monedasInicioNivel);   //[cambio]
     if (m_perfil->manzanas > 0)
         titulo += "  |  Manzana (E)";
@@ -303,4 +304,26 @@ void VentanaJuego::closeEvent(QCloseEvent *event)
         emit partidaTerminada(m_puntajeMaximo, m_engine.nivel(), m_engine.tiempoJugado());
     }
     event->accept();
+}
+
+//[cambio] Boton "reiniciar" del panel: el nivel empieza de nuevo
+//(el engine deja reintentar mientras se juega o en game over)
+void VentanaJuego::reiniciarNivel()
+{
+    if (!m_engine.reintentarNivel())
+        return;
+    m_gameOver->hide();
+    m_aviso.clear();
+    m_botonAyuda->show();
+    mostrarNivel();
+}
+
+//[cambio] Boton "salir" del panel: cierra la partida (se guarda el record
+//si entra) y despues cierra todo el programa
+void VentanaJuego::salirDelJuego()
+{
+    close();
+    //exit y no quit: quit le pide a cada ventana abierta que se cierre y el
+    //mapa de niveles lo rechaza (su closeEvent vuelve al menu)
+    QTimer::singleShot(0, qApp, []() { QCoreApplication::exit(0); });
 }

@@ -128,6 +128,9 @@ void VentanaInstrucciones::paintEvent(QPaintEvent *)
     QString pie = "Pagina " + QString::number(m_pagina + 1) + " de "
                   + QString::number(TOTAL_PAGINAS) + " - Flechas cambian - Esc sale";
     m_fuente.dibujarCentrado(p, ANCHO / 2, ALTO - 44, pie, 2);
+
+    //[cambio] boton para cerrar la ayuda
+    dibujarIconoBoton(p, IconoBoton::Volver, rectBotonVolver(), m_hojaFuentes, m_fuenteOro);
 }
 
 void VentanaInstrucciones::cambiarPagina(int paso)
@@ -158,9 +161,18 @@ void VentanaInstrucciones::keyPressEvent(QKeyEvent *event)
     QDialog::keyPressEvent(event);//Esc cierra la ventana
 }
 
-//Clic: pasa a la siguiente pagina; en la ultima cierra la ventana
-void VentanaInstrucciones::mousePressEvent(QMouseEvent *)
+//Clic: pasa a la siguiente pagina; en la ultima cierra la ventana.
+//[cambio] el boton volver cierra y un clic en la mitad izquierda regresa una pagina
+void VentanaInstrucciones::mousePressEvent(QMouseEvent *event)
 {
+    if (rectBotonVolver().contains(event->position().toPoint())) {
+        accept();
+        return;
+    }
+    if (event->position().x() < ANCHO / 2 && m_pagina > 0) {
+        cambiarPagina(-1);
+        return;
+    }
     if (m_pagina == TOTAL_PAGINAS - 1) {
         accept();
         return;

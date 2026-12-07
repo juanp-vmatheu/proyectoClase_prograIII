@@ -199,6 +199,9 @@ void Tienda::paintEvent(QPaintEvent *)
         fuenteOro.dibujarCentrado(p, ANCHO / 2, 522, aviso, 2);
     }
     fuenteGris.dibujarCentrado(p, ANCHO / 2, 562, "Enter compra - Esc vuelve al menu", 2);
+
+    //[cambio] boton volver
+    dibujarIconoBoton(p, IconoBoton::Volver, rectBotonVolver(), hojaFuentes, fuenteOro);
 }
 
 //======================= Controles =======================
@@ -256,6 +259,10 @@ void Tienda::mouseMoveEvent(QMouseEvent *event)
 void Tienda::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() != Qt::LeftButton) {
+        return;
+    }
+    if (rectBotonVolver().contains(event->position().toPoint())) {
+        emit volver();
         return;
     }
     int i = articuloEn(event->position().toPoint());

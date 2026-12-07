@@ -142,6 +142,8 @@ QString PanelInfo::textoNivel() const{
         return "TUTORIAL";
     if (m_engine->nivel() == NIVEL_OCULTO)
         return "OCULTO";
+    if (m_engine->nivel() == NIVEL_RETO)
+        return "MODO RETO";
     return QString("NIVEL %1").arg(m_engine->nivel());
 }
 

@@ -35,7 +35,9 @@ int main(int argc, char *argv[])
 
 
     //no cuando se cierra la ventana del juego
-    app.setQuitOnLastWindowClosed(true);
+    //[cambio] en false: al cerrar la ventana del juego hay que volver al
+    //menu o al mapa; con true el programa se cerraba entero
+    app.setQuitOnLastWindowClosed(false);
 
     Sonido sonido;
     sonido.tocarMusica(Musica::Menu);
