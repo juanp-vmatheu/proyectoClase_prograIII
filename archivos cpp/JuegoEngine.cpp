@@ -9,6 +9,7 @@
 #include <QRandomGenerator>
 #include <QThread>
 #include "IAEnemigos.h"
+#include "Archivos.h"
 #include <cstdlib>
 
 namespace {
@@ -601,4 +602,98 @@ void JuegoEngine::setPausa(bool pausa)
 {
     QMutexLocker candado(&m_candado);
     m_pausado = pausa;
+}
+
+bool JuegoEngine::guardarEstado(PartidaGuardada &partida) const
+{
+    QMutexLocker candado(&m_candado);
+    if (m_estado != EstadoPartida::Jugando || m_esTutorial)
+        return false;
+    const int filas = m_mapa.getFilas();
+    const int columnas = m_mapa.getColumnas();
+    if (!partida.reservar(filas, columnas, listaEnemigos.cantidad()))
+        return false;
+
+    for (int f = 0; f < filas; ++f) {
+        for (int c = 0; c < columnas; ++c) {
+            const CeldaMapa &celda = m_mapa.celda(f, c);
+            const int i = f * columnas + c;
+            partida.tipos[i] = static_cast<int>(celda.tipo);
+            partida.contenidos[i] = static_cast<int>(celda.contenido);
+            partida.resistencias[i] = celda.resistencia;
+        }
+    }
+    int i = 0;
+    for (const NodoEnemigo *aux = listaEnemigos.primero(); aux != nullptr; aux = aux->siguiente) {
+        Posicion p = aux->dato->movimiento().celda;
+        partida.enemigos[i].tipo = static_cast<int>(aux->dato->tipo());
+        partida.enemigos[i].fila = p.filas;
+        partida.enemigos[i].columna = p.columnas;
+        partida.enemigos[i].elite = aux->dato->esInvulnerable();
+        ++i;
+    }
+    partida.nivel = m_nivel;
+    partida.jugador = m_movJugador.celda;
+    partida.estadoJugador = m_jugador.estado();
+    partida.puntaje = m_puntaje;
+    partida.puntajeInicioNivel = m_puntajeInicioNivel;
+    partida.tiempoRestante = m_tiempoRestante;
+    partida.tiempoJugado = m_tiempoJugado;
+    partida.tiempoOleada = m_tiempoOleada;
+    partida.oleada = m_oleada;
+    partida.tiempoAgotado = m_tiempoAgotado;
+    return true;
+}
+
+bool JuegoEngine::continuarPartida(const PartidaGuardada &partida)
+{
+    QMutexLocker candado(&m_candado);
+    ConfigNivel cfg = obtenerConfigNivel(partida.nivel);
+    if (partida.tipos == nullptr || partida.filas != cfg.filas || partida.columnas != cfg.columnas)
+        return false;
+    m_esTutorial = false;
+    if (!cargarNivel(partida.nivel))
+        return false;
+
+    for (int f = 0; f < partida.filas; ++f) {
+        for (int c = 0; c < partida.columnas; ++c) {
+            const int i = f * partida.columnas + c;
+            m_mapa.restaurarCelda(f, c, static_cast<TipoCelda>(partida.tipos[i]),
+                                  static_cast<Contenido>(partida.contenidos[i]), partida.resistencias[i]);
+        }
+    }
+    listaEnemigos.limpiar();
+    const double rapidez = VELOCIDAD_ENEMIGO * cfg.factorVelocidadEnemigos;
+    for (int i = 0; i < partida.cantEnemigos; ++i) {
+        const EnemigoGuardado &g = partida.enemigos[i];
+        Posicion p = { g.fila, g.columna };
+        if (!m_mapa.enLimites(p.filas, p.columnas))
+            continue;
+        Enemigo *e = nullptr;
+        if (g.elite)
+            e = new EnemigoElite(p, rapidez);
+        else if (g.tipo == static_cast<int>(TipoEnemigo::Perseguidor))
+            e = new EnemigoPerseguidor(p, rapidez);
+        else if (g.tipo == static_cast<int>(TipoEnemigo::Espectral))
+            e = new EnemigoEspectral(p, rapidez);
+        else
+            e = new EnemigoBasico(p, rapidez);
+        listaEnemigos.agregar(e);
+    }
+
+    m_jugador.restaurar(partida.estadoJugador);
+    m_movJugador = Movimiento();
+    if (m_mapa.esTransitable(partida.jugador.filas, partida.jugador.columnas))
+        m_movJugador.celda = partida.jugador;
+    m_puntaje = partida.puntaje;
+    m_puntajeInicioNivel = partida.puntajeInicioNivel;
+    m_tiempoRestante = partida.tiempoRestante;
+    m_tiempoJugado = partida.tiempoJugado;
+    m_tiempoOleada = partida.tiempoOleada;
+    m_oleada = partida.oleada;
+    m_tiempoAgotado = partida.tiempoAgotado;
+
+    actualizarFoto();
+    emit jugadorCambio();
+    return true;
 }

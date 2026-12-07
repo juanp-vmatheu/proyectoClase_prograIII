@@ -36,3 +36,9 @@ QString ProgresoNiveles::condicion(int nivel)
         return "Supera el nivel 3 para abrirlo";
     return QString("Supera el nivel %1 para abrirlo").arg(nivel - 1);
 }
+
+void ProgresoNiveles::reiniciar()
+{
+    for (int i = 0; i < TOTAL; ++i)
+        ganados[i] = false;
+}

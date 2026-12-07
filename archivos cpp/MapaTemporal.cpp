@@ -423,3 +423,16 @@ bool MapaBomberman::soltarContenido(int f, int c, Contenido contenido)
     mapa[f][c].contenido = contenido;
     return true;
 }
+
+bool MapaBomberman::restaurarCelda(int f, int c, TipoCelda tipo, Contenido contenido, int resistencia)
+{
+    if (!enLimites(f, c)) {
+        return false;
+    }
+    mapa[f][c].tipo = tipo;
+    mapa[f][c].contenido = contenido;
+    mapa[f][c].resistencia = resistencia;
+    mapa[f][c].tieneBomba = false;
+    mapa[f][c].enLlamas = false;
+    return true;
+}

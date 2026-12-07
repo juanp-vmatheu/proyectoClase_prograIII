@@ -48,6 +48,7 @@ public:
     //[cambio] (enemigos) deja un objeto en una celda vacia sin contenido.
     //Lo usa el engine cuando un enemigo del nivel 2 suelta una bonificacion.
     bool soltarContenido(int f, int c, Contenido contenido);
+    bool restaurarCelda(int f, int c, TipoCelda tipo, Contenido contenido, int resistencia);
 
     //Funcion para probar en consola;
     void imprimir();

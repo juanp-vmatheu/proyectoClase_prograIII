@@ -92,7 +92,12 @@ void PantallaRecords::paintEvent(QPaintEvent *)
     dibujarTabla(p, 112, "Modo historia", historia, modoResaltado == ModoJuego::Historia);
     dibujarTabla(p, 324, "Modo reto", reto, modoResaltado == ModoJuego::Reto);
 
-    fuenteGris.dibujarCentrado(p, ANCHO / 2, 552, "Esc o Enter para volver", 2);
+    if (perfil != nullptr) {
+        QString tuyos = QString("Tus mejores, historia %1 - reto %2 - partidas %3")
+                            .arg(perfil->mejorHistoria).arg(perfil->mejorReto).arg(perfil->partidasJugadas);
+        fuenteOro.dibujarCentrado(p, ANCHO / 2, 534, tuyos, 1);
+    }
+    fuenteGris.dibujarCentrado(p, ANCHO / 2, 560, "Esc o Enter para volver", 2);
     dibujarIconoBoton(p, IconoBoton::Volver, rectBotonVolver(), hojaFuentes, fuenteOro);   //[cambio]
 }
 
@@ -121,4 +126,9 @@ void PantallaRecords::closeEvent(QCloseEvent *event)
 {
     event->ignore();
     emit volver();
+}
+
+void PantallaRecords::setPerfil(const PerfilJugador *perfilJugador)
+{
+    perfil = perfilJugador;
 }

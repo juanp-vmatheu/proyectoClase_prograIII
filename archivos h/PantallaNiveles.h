@@ -7,6 +7,7 @@
 #include <QWidget>
 #include "FuentePixel.h"
 #include "ConfigNivel.h"
+#include <string>
 
 class QTimer;
 class ProgresoNiveles;
@@ -31,6 +32,7 @@ public:
     //se llama cada vez que se abre (por si cambio el progreso).
     //[cambio] ya no hay modo libre: el modo reto no usa este mapa
     void mostrar();
+    void setUsuario(const string &nombre);
 
 signals:
     void nivelElegido(int nivel);
@@ -78,6 +80,8 @@ private:
     QPixmap hojaFuentes;    //corazon del cursor
 
     int seleccion = 0;
+    string usuario;
+    bool guardada[TOTAL_MARCADORES] = {};
     QString aviso;
     QTimer *animacion;
     int cuadro = 0;

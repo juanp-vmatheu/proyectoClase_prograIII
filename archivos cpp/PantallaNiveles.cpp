@@ -9,6 +9,7 @@
 
 #include "Graficos.h"
 #include "ProgresoNiveles.h"
+#include "Archivos.h"
 
 //Posiciones de los marcadores (fraccion de la ventana): 1, 2, 3 y oculto.
 //Si tu mapa tiene los lugares en otro sitio, cambia solo estos numeros.
@@ -44,6 +45,8 @@ PantallaNiveles::PantallaNiveles(const ProgresoNiveles *progresoJuego, QWidget *
 
 void PantallaNiveles::mostrar()
 {
+    for (int i = 0; i < TOTAL_MARCADORES; ++i)
+        guardada[i] = hayPartida(usuario, nivelDe(i));
     aviso.clear();
     setWindowTitle("Bomberman - Modo historia");
     show();
@@ -189,7 +192,9 @@ void PantallaNiveles::dibujarPanel(QPainter &p)
         ConfigNivel cfg = obtenerConfigNivel(nivel);
         linea1 = (nivel == NIVEL_OCULTO) ? QString("Oculto - ") + QString::fromStdString(cfg.nombre)
                                          : QString("Nivel %1 - ").arg(nivel) + QString::fromStdString(cfg.nombre);
-        linea2 = aviso.isEmpty() ? QString("Enter para jugar - Esc para volver") : aviso;
+        QString ayuda = guardada[seleccion] ? QString("Enter continua tu partida guardada")
+                                                   : QString("Enter para jugar - Esc para volver");
+        linea2 = aviso.isEmpty() ? ayuda : aviso;
     }
     //si el nombre no cabe en grande se escribe en chico
     const int anchoUtil = PANEL_DERECHA - ARBOLEDA_ANCHO - 16;
@@ -305,4 +310,9 @@ void PantallaNiveles::mostrarAviso(const QString &texto)
 QRect PantallaNiveles::rectVolver()
 {
     return QRect(6, 6, 38, 38);
+}
+
+void PantallaNiveles::setUsuario(const string &nombre)
+{
+    usuario = nombre;
 }

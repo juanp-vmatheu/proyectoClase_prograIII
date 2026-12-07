@@ -86,8 +86,17 @@ VentanaJuego::VentanaJuego(Sonido *sonido, PerfilJugador *perfil, int nivelInici
 
     //[cambio] las mejoras de la tienda se aplican al empezar (y al reintentar)
     m_engine.setMejoras(m_perfil->nivelSaco, m_perfil->nivelVara, m_perfil->nivelBotas * 1.0);
-    m_engine.iniciarEnNivel(nivelInicial);   //[cambio] antes: nuevaPartida() (nivel 1)
+    bool continua = false;
+    PartidaGuardada guardada;
+    if (cargarPartida(m_perfil->usuario, nivelInicial, guardada))
+        continua = m_engine.continuarPartida(guardada);
+    if (!continua)
+        m_engine.iniciarEnNivel(nivelInicial);
     mostrarNivel();
+    if (continua) {
+        m_monedasInicioNivel = 0;
+        mostrarAviso("Partida guardada cargada");
+    }
 
     m_reloj.start();
     m_bucle->start(MS_POR_TICK);
@@ -134,6 +143,7 @@ void VentanaJuego::alCambiarEstado(EstadoPartida estado)
     if ((estado == EstadoPartida::NivelCompletado || estado == EstadoPartida::JuegoTerminado)
         && !m_engine.esTutorial()) {
         guardarRupias();   //[cambio] las rupias solo se guardan al ganar el nivel
+        borrarPartida(m_perfil->usuario, m_engine.nivel());
         emit nivelSuperado(m_engine.nivel());
     }
 
@@ -299,11 +309,19 @@ void VentanaJuego::guardarRupias()
 void VentanaJuego::closeEvent(QCloseEvent *event)
 {
     m_bucle->stop();
+    m_engine.setPausa(true);
     if (!m_avisoCierre && !m_engine.esTutorial()) {
         m_avisoCierre = true;
-        if (m_engine.puntaje() > m_puntajeMaximo)
-            m_puntajeMaximo = m_engine.puntaje();
-        emit partidaTerminada(m_puntajeMaximo, m_engine.nivel(), m_engine.tiempoJugado());
+        PartidaGuardada partida;
+        if (m_engine.guardarEstado(partida)) {
+            partida.estadoJugador.monedas = m_engine.jugador().monedas() - m_monedasInicioNivel;
+            guardarPartida(m_perfil->usuario, partida);
+        } else {
+            borrarPartida(m_perfil->usuario, m_engine.nivel());
+            if (m_engine.puntaje() > m_puntajeMaximo)
+                m_puntajeMaximo = m_engine.puntaje();
+            emit partidaTerminada(m_puntajeMaximo, m_engine.nivel(), m_engine.tiempoJugado());
+        }
     }
     event->accept();
 }

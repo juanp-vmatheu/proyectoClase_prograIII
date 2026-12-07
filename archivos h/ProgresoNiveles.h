@@ -22,7 +22,8 @@ public:
 
     bool desbloqueado(int nivel) const;
     bool superado(int nivel) const;
-    void registrarVictoria(int nivel);   //lo llama main cuando se gana un nivel
+    void registrarVictoria(int nivel);
+    void reiniciar();   //lo llama main cuando se gana un nivel
 
     //texto para explicar como abrir un nivel cerrado
     static QString condicion(int nivel);

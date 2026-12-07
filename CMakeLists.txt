@@ -72,6 +72,10 @@ add_executable(proyectoClase_prograIII
     "archivos cpp/PantallaRecords.cpp"
     "archivos h/IAEnemigos.h"
     "archivos cpp/IAEnemigos.cpp"
+    "archivos h/PantallaSesion.h"
+    "archivos cpp/PantallaSesion.cpp"
+    "archivos h/Aplicacion.h"
+    "archivos cpp/Aplicacion.cpp"
 
 )
 

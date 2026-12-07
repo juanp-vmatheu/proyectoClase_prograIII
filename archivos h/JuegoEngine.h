@@ -10,6 +10,7 @@
 #include "Jugador.h"
 #include "ColaEnemigos.h"
 class ColaBombas;
+struct PartidaGuardada;
 class IAEnemigos;
 class QThread;
 
@@ -83,6 +84,8 @@ public:
     int enemigosVivos() const;
 
     bool moverEnemigosEnHilo(double dt);
+    bool guardarEstado(PartidaGuardada &partida) const;
+    bool continuarPartida(const PartidaGuardada &partida);
     void setPausa(bool pausa);
     int oleada() const { return m_oleada; }   //[cambio] modo reto
 

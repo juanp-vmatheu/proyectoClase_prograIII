@@ -19,6 +19,7 @@ public:
     static const int ALTO = 600;
 
     explicit MenuInicio(QWidget *parent = nullptr);
+    void setJugador(const QString &nombre);
 
 signals:
     void jugarHistoria();//se eligio "Modo historia"
@@ -26,6 +27,7 @@ signals:
     void abrirTienda();//se eligio "Tienda"
     void abrirRecords();//se eligio "Records"
     void abrirOpciones();//se eligio "Opciones"
+    void cerrarSesion();
 
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -35,7 +37,7 @@ protected:
     void closeEvent(QCloseEvent *event) override;
 
 private:
-    enum Opcion { Historia, Reto, Tienda, Records, Opciones, Salir, TOTAL_OPCIONES };
+    enum Opcion { Historia, Reto, Tienda, Records, Opciones, Sesion, Salir, TOTAL_OPCIONES };
 
     void activar(int opcion);
     int opcionEn(const QPoint &punto) const;
@@ -55,6 +57,7 @@ private:
     QRect m_rectOpcion[TOTAL_OPCIONES];
     QRect m_rectAyuda;//boton "?" de la esquina
     QString m_aviso;//texto que se muestra un rato abajo
+    QString m_jugador;
 
     QTimer *m_animacion;
     int m_cuadro = 0;//sube y baja el corazon del cursor

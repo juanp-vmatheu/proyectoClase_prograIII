@@ -22,6 +22,7 @@ public:
 
     //posicionNueva = renglon a resaltar (-1 = ninguno)
     void mostrar(ModoJuego modoNuevo = ModoJuego::Historia, int posicionNueva = -1);
+    void setPerfil(const PerfilJugador *perfilJugador);
 
 signals:
     void volver();
@@ -48,6 +49,7 @@ private:
     TablaRecords reto;
     ModoJuego modoResaltado = ModoJuego::Historia;
     int renglonResaltado = -1;
+    const PerfilJugador *perfil = nullptr;
 };
 
 #endif // PANTALLARECORDS_H

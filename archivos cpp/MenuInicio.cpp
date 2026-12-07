@@ -26,7 +26,7 @@ MenuInicio::MenuInicio(QWidget *parent)
 
     //zona de cada opcion (sirve para dibujar y para el mouse)
     for (int i = 0; i < TOTAL_OPCIONES; ++i) {
-        m_rectOpcion[i] = QRect(186, 216 + i * 44, 252, 40);
+        m_rectOpcion[i] = QRect(186, 206 + i * 40, 252, 38);
     }
     m_rectAyuda = rectBotonAyuda(ANCHO);
 
@@ -59,16 +59,18 @@ void MenuInicio::paintEvent(QPaintEvent *)
     dibujarBarra(p, m_hojaNombre, cartel, ESCALA);
     m_fuenteOro.dibujarCentrado(p, ANCHO / 2, cartel.top() + 21, "BOMBERMAN", ESCALA);
     m_fuente.dibujarCentrado(p, ANCHO / 2, 132, "Programación III", 2);
+    if (!m_jugador.isEmpty())
+        m_fuenteOro.dibujarCentrado(p, ANCHO / 2, 160, "Hola, " + m_jugador, 2);
 
     //Link y una bomba a los lados del menu
     dibujarSprite(p, m_hojaLink, QRect(1, 3, 16, 24), 72, 300, ESCALA);
     dibujarSprite(p, m_hojaBombas, QRect(2, 34, 16, 16), ANCHO - 72 - 48, 324, ESCALA);
 
     //cuadro con las opciones
-    dibujarMarco(p, m_hojaFuentes, QRect(162, 192, 300, 300), ESCALA);
+    dibujarMarco(p, m_hojaFuentes, QRect(162, 188, 300, 312), ESCALA);
 
     const QString textos[TOTAL_OPCIONES] = { "Modo historia", "Modo reto", "Tienda",
-                                             "Récords", "Opciones", "Salir" };
+                                             "Récords", "Opciones", "Cerrar sesion", "Salir" };
     for (int i = 0; i < TOTAL_OPCIONES; ++i) {
         const QRect &r = m_rectOpcion[i];
         const FuentePixel &f = (i == m_opcion) ? m_fuenteOro : m_fuente;
@@ -170,6 +172,9 @@ void MenuInicio::activar(int opcion)
     case Opciones:
         emit abrirOpciones();
         break;
+    case Sesion:
+        emit cerrarSesion();
+        break;
     case Salir:
         close();
         break;
@@ -198,4 +203,11 @@ void MenuInicio::mostrarAviso(const QString &texto)
         m_aviso.clear();
         update();
     });
+}
+
+void MenuInicio::setJugador(const QString &nombre)
+{
+    m_jugador = nombre;
+    m_opcion = Historia;
+    update();
 }

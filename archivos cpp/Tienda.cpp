@@ -19,10 +19,6 @@ static const QString DESCRIPCIONES[4] = { "Empiezas con una bomba mas",
                                           "Tu llama llega una casilla mas lejos",
                                           "Caminas mas rapido",
                                           "Tecla E en el juego, cura un corazon" };
-static const int PRECIOS[4][3] = { { 30, 55, 85 },
-                                   { 35, 60, 90 },
-                                   { 40, 70, 0 },
-                                   { 25, 0, 0 } };
 //pedazo de la hoja de items (hoja_items.png) de cada articulo
 static const QRect SPRITES[4] = { QRect(96, 97, 16, 15),     //saco con lazo
                                   QRect(120, 96, 8, 16),     //vara de fuego
@@ -71,56 +67,33 @@ void Tienda::mostrar()
 
 int Tienda::nivelDe(int articulo) const
 {
-    switch (articulo) {
-    case Saco:    return perfil->nivelSaco;
-    case Vara:    return perfil->nivelVara;
-    case Botas:   return perfil->nivelBotas;
-    case Manzana: return perfil->manzanas;
-    }
-    return 0;
+    return nivelMejora(*perfil, static_cast<Mejora>(articulo));
 }
 
 int Tienda::maximoDe(int articulo) const
 {
-    switch (articulo) {
-    case Saco:    return MAXIMO_SACO;
-    case Vara:    return MAXIMO_VARA;
-    case Botas:   return MAXIMO_BOTAS;
-    case Manzana: return MAXIMO_MANZANAS;
-    }
-    return 0;
+    return maximoMejora(static_cast<Mejora>(articulo));
 }
 
 int Tienda::precioDe(int articulo) const
 {
-    int nivel = nivelDe(articulo);
-    if (nivel >= maximoDe(articulo)) {
-        return -1;
-    }
-    //la manzana siempre cuesta lo mismo (se vuelve a comprar al usarla)
-    return PRECIOS[articulo][nivel];
+    return precioMejora(*perfil, static_cast<Mejora>(articulo));
 }
 
 void Tienda::comprar(int articulo)
 {
-    int precio = precioDe(articulo);
-    if (precio < 0) {
+    const int precio = precioDe(articulo);
+    switch (comprarMejora(*perfil, static_cast<Mejora>(articulo))) {
+    case ResultadoCompra::Comprado:
+        mostrarAviso("Gracias por tu compra!");
+        break;
+    case ResultadoCompra::AlMaximo:
         mostrarAviso(articulo == Manzana ? "Ya llevas una manzana" : "Ya esta al maximo");
-        return;
-    }
-    if (perfil->rupias < precio) {
+        break;
+    case ResultadoCompra::SinRupias:
         mostrarAviso(QString("Te faltan %1 rupias").arg(precio - perfil->rupias));
-        return;
+        break;
     }
-    perfil->rupias -= precio;
-    switch (articulo) {
-    case Saco:    perfil->nivelSaco++; break;
-    case Vara:    perfil->nivelVara++; break;
-    case Botas:   perfil->nivelBotas++; break;
-    case Manzana: perfil->manzanas++; break;
-    }
-    guardarPerfil(*perfil);
-    mostrarAviso("Gracias por tu compra!");
 }
 
 //======================= Dibujo =======================
