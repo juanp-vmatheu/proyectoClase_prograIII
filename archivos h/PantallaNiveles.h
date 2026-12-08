@@ -16,6 +16,7 @@
 
 class QTimer;
 class ProgresoNiveles;
+struct PerfilJugador;
 
 class PantallaNiveles : public QWidget
 {
@@ -30,6 +31,7 @@ public:
 
     void mostrar();
     void setUsuario(const string &nombre);
+    void setPerfil(const PerfilJugador *perfilJugador);
 
 signals:
     void nivelElegido(int nivel);
@@ -71,9 +73,11 @@ private:
     FuentePixel fuenteOro;
     QPixmap fondo;
     QPixmap hojaFuentes;
+    QPixmap hojaRupia;
 
     int seleccion = 0;
     string usuario;
+    const PerfilJugador *perfil = nullptr;
     bool guardada[TOTAL_MARCADORES] = {};
     QString aviso;
     QTimer *animacion;

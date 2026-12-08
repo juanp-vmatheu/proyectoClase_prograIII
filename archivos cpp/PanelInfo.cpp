@@ -32,6 +32,7 @@ PanelInfo::PanelInfo(const JuegoEngine *engine, QWidget *parent):
 {
     m_hojaFuentes = cargarHoja(":/sprites/zelda/fuentes.png");
     m_hojaItems = cargarHoja(":/sprites/zelda/items.png", QColor(128, 0, 128));
+    m_hojaRupia = cargarHoja(":/propios/moneda_verde.png", QColor(128, 0, 128));
 
     setFixedWidth(ANCHO);
     setMinimumHeight(ALTO_MINIMO);
@@ -117,6 +118,13 @@ void PanelInfo::setAviso(const QString &texto){
 void PanelInfo::setReiniciarActivo(bool activo){
     m_botonReiniciar->setEnabled(activo);
 }
+void PanelInfo::setRupias(int rupiasNivel){
+    if(rupiasNivel==m_rupiasNivel){
+        return;
+    }
+    m_rupiasNivel=rupiasNivel;
+    update();
+}
 void PanelInfo::paintEvent(QPaintEvent *){
     QPainter p(this);
     p.setRenderHint(QPainter::SmoothPixmapTransform, false);
@@ -196,6 +204,11 @@ int PanelInfo::dibujarPowerUps(QPainter &p, int y) const
                          QString("x%1").arg(filas[i].valor), 2);
         y += ALTO_FILA;
     }
+    if (!m_hojaRupia.isNull())
+        dibujarSprite(p, m_hojaRupia, m_hojaRupia.rect(), xIcono + 4, y, 2);
+    m_oro.dibujar(p, xIcono + 46, y + (32 - m_oro.alto(2)) / 2,
+                  QString("x%1").arg(m_rupiasNivel), 2);
+    y += ALTO_FILA;
     return y + ESPACIO_SECCION;
 }
 

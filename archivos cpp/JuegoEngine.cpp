@@ -104,6 +104,9 @@ bool JuegoEngine::avanzarNivel()
 {
     if (m_estado != EstadoPartida::NivelCompletado)
         return false;
+    EstadoJugador e = m_jugador.estado();
+    e.vidas = Jugador::vidasMaximas();
+    m_jugador.restaurar(e);
     return cargarNivel(m_nivel + 1);
 }
 

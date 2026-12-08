@@ -24,6 +24,7 @@ public:
     void alCargarNivel();
      void setAviso(const QString &texto);
     void setReiniciarActivo(bool activo);
+    void setRupias(int rupiasNivel);
 
     signals:
     void volverPresionado();
@@ -50,6 +51,7 @@ private:
     FuentePixel m_roja;
     QPixmap m_hojaFuentes;
     QPixmap m_hojaItems;
+    QPixmap m_hojaRupia;
     QPushButton *m_botonVolver;
     QPushButton *m_botonReiniciar;
     QPushButton *m_botonSalir;
@@ -65,6 +67,7 @@ private:
     int m_bombas = -1;
     int m_alcance = -1;
     int m_velocidad = -1;
+    int m_rupiasNivel = 0;
 
 };
 #endif

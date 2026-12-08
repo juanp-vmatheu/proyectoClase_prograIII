@@ -46,6 +46,9 @@ private:
     QPixmap m_hojaOverworld;
     QPixmap m_hojaCastillo;
     QPixmap m_hojaItems;
+    QPixmap m_hojaRupiaVerde;
+    QPixmap m_hojaRupiaAzul;
+    QPixmap m_hojaRupiaRoja;
 
     int m_pagina = 0;
 };

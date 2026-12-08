@@ -55,6 +55,7 @@ void Aplicacion::alIniciarSesion(const QString &usuario)
             progreso.registrarVictoria(i);
     }
     mapaNiveles.setUsuario(perfil.usuario);
+    mapaNiveles.setPerfil(&perfil);
     pantallaRecords.setPerfil(&perfil);
     menu.setJugador(usuario);
     sesion.hide();

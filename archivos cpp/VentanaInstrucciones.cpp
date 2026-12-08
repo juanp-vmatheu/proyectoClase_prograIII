@@ -24,6 +24,9 @@ VentanaInstrucciones::VentanaInstrucciones(QWidget *parent)
     m_hojaOverworld = cargarHoja(":/sprites/zelda/overworld.png");
     m_hojaCastillo = cargarHoja(":/sprites/zelda/castillos.png");
     m_hojaItems = cargarHoja(":/sprites/zelda/items.png", QColor(128, 0, 128));
+    m_hojaRupiaVerde = cargarHoja(":/propios/moneda_verde.png", QColor(128, 0, 128));
+    m_hojaRupiaAzul = cargarHoja(":/propios/moneda_azul.png", QColor(128, 0, 128));
+    m_hojaRupiaRoja = cargarHoja(":/propios/moneda_roja.png", QColor(128, 0, 128));
 
     setWindowTitle("Cómo jugar");
     setFixedSize(ANCHO, ALTO);
@@ -74,30 +77,36 @@ void VentanaInstrucciones::paintEvent(QPaintEvent *)
         { &m_hojaOverworld, QRect(320, 74, 16, 16), "Las rocas aguantan dos golpes", false },
         { &m_hojaCastillo, QRect(211, 240, 16, 16), "Los muros de piedra no se rompen", false },
         { &m_hojaFuentes, QRect(56, 97, 16, 14), "Tienes 3 vidas y la llama quita una", false },
+        { &m_hojaItems, QRect(159, 193, 10, 14), "El cristal es la salida del nivel", false },
+        { nullptr, QRect(), "Esta escondido bajo un bloque", false },
+        { nullptr, QRect(), "Se abre al vencer a todos los enemigos", false },
     };
     const Renglon pagina2[] = {
-        { nullptr, QRect(), "Pociones", true },
-        { &m_hojaItems, QRect(85, 144, 14, 16), "Pocion roja, llama mas larga", false },
-        { &m_hojaItems, QRect(181, 144, 14, 16), "Pocion azul, una bomba mas", false },
-        { &m_hojaItems, QRect(133, 144, 14, 16), "Pocion verde, mas velocidad", false },
-        { nullptr, QRect(), "Duran hasta que termina el nivel", false },
+        { nullptr, QRect(), "Objetos del nivel", true },
+        { &m_hojaItems, QRect(217, 56, 14, 16), "Fuego, la llama llega mas lejos", false },
+        { &m_hojaItems, QRect(72, 56, 16, 16), "Bombas, puedes poner una mas", false },
+        { &m_hojaItems, QRect(185, 168, 15, 16), "Rapidez, caminas mas rapido", false },
+        { nullptr, QRect(), "Salen al romper arbustos y rocas", false },
+        { nullptr, QRect(), "No se pierden al perder una vida", false },
         { nullptr, QRect(), "Rupias", true },
-        { &m_hojaItems, QRect(36, 249, 8, 14), "Rupia verde vale 1", false },
-        { &m_hojaItems, QRect(84, 249, 8, 14), "Rupia azul vale 5", false },
-        { &m_hojaItems, QRect(132, 249, 8, 14), "Rupia roja vale 20 y es muy rara", false },
+        { &m_hojaRupiaVerde, m_hojaRupiaVerde.rect(), "Rupia verde vale 1", false },
+        { &m_hojaRupiaAzul, m_hojaRupiaAzul.rect(), "Rupia azul vale 5", false },
+        { &m_hojaRupiaRoja, m_hojaRupiaRoja.rect(), "Rupia roja vale 20 y es muy rara", false },
         { nullptr, QRect(), "Pasan a tu bolsa al ganar el nivel", false },
         { nullptr, QRect(), "Si pierdes el nivel, las pierdes", false },
+        { nullptr, QRect(), "El panel cuenta las del nivel", false },
+        { nullptr, QRect(), "Tu bolsa sale en el mapa y la tienda", false },
     };
     const Renglon pagina3[] = {
         { nullptr, QRect(), "Modos de juego", true },
-        { &m_hojaItems, QRect(84, 193, 16, 15), "Historia, un pendiente por nivel", false },
-        { &m_hojaItems, QRect(132, 193, 16, 15), "3 pendientes abren el Bosque Perdido", false },
-        { &m_hojaItems, QRect(159, 193, 10, 14), "Reto, mapa gigante con oleadas", false },
+        { nullptr, QRect(), "Historia, niveles 1 al 3 en orden", false },
+        { nullptr, QRect(), "Gana el 3 para abrir el nivel oculto", false },
+        { nullptr, QRect(), "Reto, mapa gigante con oleadas", false },
         { nullptr, QRect(), "Tienda (mejoras para siempre)", true },
-        { &m_hojaItems, QRect(36, 249, 8, 14), "Se paga con las rupias de tu bolsa", false },
-        { &m_hojaItems, QRect(119, 96, 9, 16), "Vara de fuego, llama mas larga", false },
+        { &m_hojaRupiaVerde, m_hojaRupiaVerde.rect(), "Se paga con las rupias de tu bolsa", false },
+        { &m_hojaItems, QRect(120, 96, 8, 16), "Vara de fuego, llama mas larga", false },
         { &m_hojaItems, QRect(96, 97, 16, 15), "Saco de bombas, una bomba mas", false },
-        { &m_hojaItems, QRect(114, 168, 16, 16), "Botas de Pegaso, mas velocidad", false },
+        { &m_hojaItems, QRect(113, 169, 14, 15), "Botas de Pegaso, mas velocidad", false },
         { &m_hojaItems, QRect(218, 226, 11, 13), "Manzana, cura un corazon", false },
     };
 

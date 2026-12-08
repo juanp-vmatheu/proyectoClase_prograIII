@@ -28,6 +28,7 @@ PantallaNiveles::PantallaNiveles(const ProgresoNiveles *progresoJuego, QWidget *
 {
     fondo = QPixmap(":/propios/mapa_niveles.png");
     hojaFuentes = cargarHoja(":/sprites/zelda/fuentes.png");
+    hojaRupia = cargarHoja(":/propios/moneda_verde.png", QColor(128, 0, 128));
 
     setWindowTitle("Bomberman - Mapa de niveles");
     setFixedSize(ANCHO, ALTO);
@@ -163,6 +164,10 @@ void PantallaNiveles::dibujarPanel(QPainter &p)
 
     const int centroX = (ARBOLEDA_ANCHO + PANEL_DERECHA) / 2;
     fuenteOro.dibujarCentrado(p, centroX, 8, "MODO HISTORIA", 2);
+    if (perfil != nullptr) {
+        dibujarSprite(p, hojaRupia, hojaRupia.rect(), PANEL_DERECHA - 96, 6, 2);
+        fuente.dibujar(p, PANEL_DERECHA - 68, 8, QString::number(perfil->rupias), 2);
+    }
 
     const int nivel = nivelDe(seleccion);
     QString linea1;
@@ -291,4 +296,9 @@ QRect PantallaNiveles::rectVolver()
 void PantallaNiveles::setUsuario(const string &nombre)
 {
     usuario = nombre;
+}
+
+void PantallaNiveles::setPerfil(const PerfilJugador *perfilJugador)
+{
+    perfil = perfilJugador;
 }
