@@ -96,7 +96,7 @@ void MapaBomberman::generarNivel(const ParametrosTerreno &p)
     colocarBloquesDestructibles(destructibles);
     marcarCeldasReforzadas(destructibles * p.porcentajeReforzado / 100);
 
-    colocarContenido(Contenido::Portal, 1);
+    colocarContenido(Contenido::Portal, p.portales);
     colocarContenido(Contenido::PowerUpFlama, p.powerUpsFlama);
     colocarContenido(Contenido::PowerUpBomba, p.powerUpsBomba);
     colocarContenido(Contenido::PowerUpVelocidad, p.powerUpsVelocidad);

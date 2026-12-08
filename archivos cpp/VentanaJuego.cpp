@@ -152,11 +152,13 @@ void VentanaJuego::alCambiarEstado(EstadoPartida estado)
 
         m_panel->setReiniciarActivo(false);
         if (m_engine.nivel() == NIVEL_RETO)
-            mostrarAviso("¡Superaste el reto! Vuelve al menu para guardar tu record");
+            mostrarAviso("¡Superaste el modo libre! Vuelve al menu para guardar tu record");
         else
             mostrarAviso(m_engine.esTutorial() ? "¡Tutorial completado!" : "¡Ganaste el juego!");
         break;
     case EstadoPartida::GameOver:
+        if (m_engine.nivel() == NIVEL_RETO)
+            guardarRupias();
         m_panel->setReiniciarActivo(false);
         m_sonido->tocarMusica(Musica::Ninguna);
         m_sonido->tocarEfecto(Efecto::GameOver);
@@ -224,7 +226,7 @@ void VentanaJuego::actualizarTitulo()
     if (m_engine.nivel() == NIVEL_OCULTO)
         nombreNivel = "Nivel oculto";
     else if (m_engine.nivel() == NIVEL_RETO)
-        nombreNivel = QString("Modo reto (oleada %1)").arg(m_engine.oleada());
+        nombreNivel = QString("Modo libre (oleada %1)").arg(m_engine.oleada());
     QString titulo = QString("Bomberman  |  %1").arg(nombreNivel);
     titulo += QString("  |  Rupias: %1").arg(j.monedas() - m_monedasInicioNivel);
     m_panel->setRupias(j.monedas() - m_monedasInicioNivel);

@@ -70,12 +70,11 @@ ConfigNivel obtenerConfigNivel(int numero)
         c.filas = 21;
         c.columnas = 31;
         c.terreno = { 50, 35, 4, 4, 3, 14 };
+        c.terreno.portales = 0;
         c.enemigosBasicos = 5;
         c.enemigosPerseguidores = 5;
         c.enemigosEspectrales = 4;
         c.factorVelocidadEnemigos = 1.35;
-        c.tiempoLimite = 300;
-        c.eliteAlAgotarTiempo = 4;
         c.enemigosSueltanBonus = true;
         c.segundosOleada = 40;
         c.enemigosPorOleada = 3;

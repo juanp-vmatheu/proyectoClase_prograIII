@@ -93,7 +93,7 @@ void VentanaInstrucciones::paintEvent(QPaintEvent *)
         { &m_hojaRupiaAzul, m_hojaRupiaAzul.rect(), "Rupia azul vale 5", false },
         { &m_hojaRupiaRoja, m_hojaRupiaRoja.rect(), "Rupia roja vale 20 y es muy rara", false },
         { nullptr, QRect(), "Pasan a tu bolsa al ganar el nivel", false },
-        { nullptr, QRect(), "Si pierdes el nivel, las pierdes", false },
+        { nullptr, QRect(), "En historia, si pierdes, las pierdes", false },
         { nullptr, QRect(), "El panel cuenta las del nivel", false },
         { nullptr, QRect(), "Tu bolsa sale en el mapa y la tienda", false },
     };
@@ -101,7 +101,8 @@ void VentanaInstrucciones::paintEvent(QPaintEvent *)
         { nullptr, QRect(), "Modos de juego", true },
         { nullptr, QRect(), "Historia, niveles 1 al 3 en orden", false },
         { nullptr, QRect(), "Gana el 3 para abrir el nivel oculto", false },
-        { nullptr, QRect(), "Reto, mapa gigante con oleadas", false },
+        { nullptr, QRect(), "Libre, aguanta oleadas sin fin", false },
+        { nullptr, QRect(), "En libre guardas tus rupias al morir", false },
         { nullptr, QRect(), "Tienda (mejoras para siempre)", true },
         { &m_hojaRupiaVerde, m_hojaRupiaVerde.rect(), "Se paga con las rupias de tu bolsa", false },
         { &m_hojaItems, QRect(120, 96, 8, 16), "Vara de fuego, llama mas larga", false },

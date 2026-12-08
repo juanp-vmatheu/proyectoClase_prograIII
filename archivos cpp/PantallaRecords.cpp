@@ -45,7 +45,7 @@ QString PantallaRecords::textoTiempo(int segundos)
 QString PantallaRecords::textoNivel(int nivel)
 {
     if (nivel == NIVEL_OCULTO) return "Oculto";
-    if (nivel == NIVEL_RETO) return "Reto";
+    if (nivel == NIVEL_RETO) return "Libre";
     return QString("Nivel %1").arg(nivel);
 }
 
@@ -88,10 +88,10 @@ void PantallaRecords::paintEvent(QPaintEvent *)
     fuenteOro.dibujarCentrado(p, ANCHO / 2, cartel.top() + 21, "RECORDS", ESCALA);
 
     dibujarTabla(p, 112, "Modo historia", historia, modoResaltado == ModoJuego::Historia);
-    dibujarTabla(p, 324, "Modo reto", reto, modoResaltado == ModoJuego::Reto);
+    dibujarTabla(p, 324, "Modo libre", reto, modoResaltado == ModoJuego::Reto);
 
     if (perfil != nullptr) {
-        QString tuyos = QString("Tus mejores, historia %1 - reto %2 - partidas %3")
+        QString tuyos = QString("Tus mejores, historia %1 - libre %2 - partidas %3")
                             .arg(perfil->mejorHistoria).arg(perfil->mejorReto).arg(perfil->partidasJugadas);
         fuenteOro.dibujarCentrado(p, ANCHO / 2, 534, tuyos, 1);
     }

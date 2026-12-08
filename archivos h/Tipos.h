@@ -59,6 +59,7 @@ struct ParametrosTerreno {
     int powerUpsBomba;
     int powerUpsVelocidad;
     int monedas;
+    int portales = 1;
 };
 
 struct CeldaMapa {

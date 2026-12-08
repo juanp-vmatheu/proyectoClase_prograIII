@@ -65,7 +65,7 @@ void MenuInicio::paintEvent(QPaintEvent *)
 
     dibujarMarco(p, m_hojaFuentes, QRect(162, 188, 300, 312), ESCALA);
 
-    const QString textos[TOTAL_OPCIONES] = { "Modo historia", "Modo reto", "Tienda",
+    const QString textos[TOTAL_OPCIONES] = { "Modo historia", "Modo libre", "Tienda",
                                              "Récords", "Opciones", "Cerrar sesion", "Salir" };
     for (int i = 0; i < TOTAL_OPCIONES; ++i) {
         const QRect &r = m_rectOpcion[i];
