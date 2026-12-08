@@ -25,6 +25,7 @@ public:
      void setAviso(const QString &texto);
     void setReiniciarActivo(bool activo);
     void setRupias(int rupiasNivel);
+    void setManzana(bool tiene);
 
     signals:
     void volverPresionado();
@@ -68,6 +69,7 @@ private:
     int m_alcance = -1;
     int m_velocidad = -1;
     int m_rupiasNivel = 0;
+    bool m_tieneManzana = false;
 
 };
 #endif

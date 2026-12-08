@@ -22,6 +22,7 @@ const QRect SPRITE_CORAZON(56, 97, 16, 14);
 const QRect SPRITE_BOMBA(72, 56, 16, 16);
 const QRect SPRITE_FLAMA(217, 56, 14, 16);
 const QRect SPRITE_VELOCIDAD(185, 168, 15, 16);
+const QRect SPRITE_MANZANA(218, 226, 11, 13);
 
 PanelInfo::PanelInfo(const JuegoEngine *engine, QWidget *parent):
     QWidget(parent),
@@ -125,6 +126,13 @@ void PanelInfo::setRupias(int rupiasNivel){
     m_rupiasNivel=rupiasNivel;
     update();
 }
+void PanelInfo::setManzana(bool tiene){
+    if(tiene==m_tieneManzana){
+        return;
+    }
+    m_tieneManzana=tiene;
+    update();
+}
 void PanelInfo::paintEvent(QPaintEvent *){
     QPainter p(this);
     p.setRenderHint(QPainter::SmoothPixmapTransform, false);
@@ -208,6 +216,10 @@ int PanelInfo::dibujarPowerUps(QPainter &p, int y) const
         dibujarSprite(p, m_hojaRupia, m_hojaRupia.rect(), xIcono + 4, y, 2);
     m_oro.dibujar(p, xIcono + 46, y + (32 - m_oro.alto(2)) / 2,
                   QString("x%1").arg(m_rupiasNivel), 2);
+    p.setOpacity(m_tieneManzana ? 1.0 : 0.25);
+    dibujarSprite(p, m_hojaItems, SPRITE_MANZANA, width() - MARGEN - 8 - SPRITE_MANZANA.width() * 2,
+                  y + (32 - SPRITE_MANZANA.height() * 2) / 2, 2);
+    p.setOpacity(1.0);
     y += ALTO_FILA;
     return y + ESPACIO_SECCION;
 }

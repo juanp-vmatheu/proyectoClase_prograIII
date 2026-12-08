@@ -125,6 +125,7 @@ private:
     void actualizarOleadas(double dt);
     void soltarOleada(int cantidad);
     void reiniciarJugador();
+    void aplicarMejorasTienda();
 
     MapaBomberman m_mapa;
     Jugador m_jugador;

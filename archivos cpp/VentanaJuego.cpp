@@ -230,6 +230,7 @@ void VentanaJuego::actualizarTitulo()
     QString titulo = QString("Bomberman  |  %1").arg(nombreNivel);
     titulo += QString("  |  Rupias: %1").arg(j.monedas() - m_monedasInicioNivel);
     m_panel->setRupias(j.monedas() - m_monedasInicioNivel);
+    m_panel->setManzana(m_perfil->manzanas > 0);
     if (m_perfil->manzanas > 0)
         titulo += "  |  Manzana (E)";
     if (m_engine.puntaje() > m_puntajeMaximo)

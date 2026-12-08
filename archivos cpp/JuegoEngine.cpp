@@ -469,6 +469,17 @@ void JuegoEngine::reiniciarJugador()
     m_jugador.restaurar(e);
 }
 
+void JuegoEngine::aplicarMejorasTienda()
+{
+    Jugador inicial;
+    EstadoJugador minimo = inicial.estado();
+    EstadoJugador e = m_jugador.estado();
+    e.bombaMaximas = qMax(e.bombaMaximas, minimo.bombaMaximas + m_bombasExtra);
+    e.alcanceLlamas = qMax(e.alcanceLlamas, minimo.alcanceLlamas + m_alcanceExtra);
+    e.velocidad = qMax(e.velocidad, minimo.velocidad + m_velocidadExtra);
+    m_jugador.restaurar(e);
+}
+
 void JuegoEngine::setMejoras(int bombasExtra, int alcanceExtra, double velocidadExtra)
 {
     m_bombasExtra = bombasExtra;
@@ -643,6 +654,7 @@ bool JuegoEngine::continuarPartida(const PartidaGuardada &partida)
     }
 
     m_jugador.restaurar(partida.estadoJugador);
+    aplicarMejorasTienda();
     m_movJugador = Movimiento();
     if (m_mapa.esTransitable(partida.jugador.filas, partida.jugador.columnas))
         m_movJugador.celda = partida.jugador;
