@@ -12,7 +12,7 @@
 static const int ESCALA = 3;
 
 static const QString NOMBRES[4] = { "Saco de bombas", "Vara de fuego",
-                                    "Botas de Pegaso", "Manzana" };
+                                    "Botas", "Manzana" };
 static const QString DESCRIPCIONES[4] = { "Empiezas con una bomba mas",
                                           "Tu llama llega una casilla mas lejos",
                                           "Caminas mas rapido",
